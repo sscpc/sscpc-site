@@ -2167,6 +2167,30 @@ const SLIDE_SECONDS = 6.5;
 
 const SLIDES = [
   {
+    "image": "images/announcements/img-mx4too1b.jpg",
+    "alt": "done"
+  },
+  {
+    "image": "images/announcements/img-mx4tofa1.jpg",
+    "alt": "today"
+  },
+  {
+    "image": "images/announcements/img-mx4to5fv.jpg",
+    "alt": "nom"
+  },
+  {
+    "image": "images/announcements/img-mx4tnthh.jpg",
+    "alt": "scope "
+  },
+  {
+    "image": "images/announcements/img-mx4tnkvr.jpg",
+    "alt": "cg"
+  },
+  {
+    "image": "images/announcements/img-mx4tnb87.jpg",
+    "alt": "save the date"
+  },
+  {
     "image": "images/announcements/img-mv88tzgz.jpg",
     "alt": "Successfully concluded"
   },
