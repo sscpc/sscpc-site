@@ -3726,8 +3726,8 @@ const SITE = {
     "closedMessage": "Spectrum 2026 has ended and registration is now closed. Thank you to everyone who registered and joined us on the day. For any questions, please contact the club."
   },
   "notice": {
-    "show": false,
-    "text": "Spectrum 2026 was held on 13 November 2026. Thank you to everyone who took part!",
+    "show": true,
+    "text": "Wishing you a New Year filled with creativity, inspiration, and countless moments worth capturing. Happy New Year 2027! 📸✨",
     "hideAfter": "2026-11-21T23:59:59+05:30",
     "linkLabel": "",
     "linkUrl": ""
