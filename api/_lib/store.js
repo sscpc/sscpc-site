@@ -95,6 +95,15 @@ module.exports = {
     return r ? { usedAt: ms(r.used_at), expiresAt: ms(r.expires_at) } : null;
   },
 
+  /* ---- unpublished committee profiles (settings): kept out of the public data.js ---- */
+  async getHiddenMembers() {
+    const r = (await db("select value from settings where key = 'hidden_members'")).rows[0];
+    return r ? JSON.parse(r.value) : [];
+  },
+  async setHiddenMembers(list, userId) {
+    await db("insert into settings (key, value, updated_at, updated_by) values ('hidden_members', $1, now(), $2::bigint) on conflict (key) do update set value = excluded.value, updated_at = now(), updated_by = excluded.updated_by", [JSON.stringify(list), userId]);
+  },
+
   /* ---- shared passkey (settings) ---- */
   async getPasskeyHash() {
     const r = (await db("select s.value, s.updated_at, u.username from settings s left join users u on u.id = s.updated_by where s.key = 'shared_passkey_hash'")).rows[0];

@@ -209,9 +209,14 @@ a.tbtn{text-decoration:none;display:inline-block}
   .sjump{top:4.9rem}
   .sx{scroll-margin-top:8rem}
 }
+.mm-group{display:grid;gap:.7rem;margin-bottom:1rem}.mm-check{display:inline-flex;align-items:center;gap:.4rem;margin-right:auto}
+.mm-row{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;padding:.6rem 0;border-top:1px solid var(--line)}.mm-row img{width:3rem;height:3.75rem;object-fit:cover}
+.mm-who{display:grid;flex:1;min-width:9rem}.mm-who small{color:var(--muted)}.mm-act{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.mm-prev{width:8rem;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%}.mm-err{color:#ff8a8a}.mm-links{display:grid;gap:.5rem}.mm-link{display:flex;flex-wrap:wrap;gap:.4rem}.mm-link input{flex:1;min-width:10rem}
 </style>
 <link rel="stylesheet" href="/admin/auth.css">
 <link rel="stylesheet" href="/admin/users.css">
+<link rel="stylesheet" href="../css/committee.css?v=5">
 </head>
 <body>
 
@@ -430,7 +435,7 @@ const blank=v=>Array.isArray(v)?[]:v&&typeof v==='object'?Object.fromEntries(Obj
 /* ---------- checks + change review ---------- */
 function chk(v,p,k,o){
   if(Array.isArray(v))return v.forEach((x,i)=>chk(x,p+' #'+(i+1)+(lab(x)?' ('+lab(x)+')':''),k,o));
-  if(v&&typeof v==='object'){['name','title','image'].forEach(r=>{if(r in v&&!String(v[r]).trim())o.push(p+': "'+nice(r)+'" is empty')});
+  if(v&&typeof v==='object'){['name','title','image','role'].forEach(r=>{if(r in v&&!String(v[r]).trim())o.push(p+': "'+nice(r)+'" is empty')});
     if(v.start&&v.end&&Date.parse(v.start)>Date.parse(v.end))o.push(p+': ends before it starts');if(v.opens&&v.closes&&Date.parse(v.opens)>=Date.parse(v.closes))o.push(p+': voting closes before it opens');if(v.show===true&&'text' in v&&'linkUrl' in v&&!v.text.trim())o.push(p+': the notice bar is on but has no text');return Object.keys(v).forEach(x=>chk(v[x],p,x,o))}
   if(typeof v==='string'&&v.trim()){if(URLK(k)&&!/^(https?:\/\/|#|\/|mailto:|tel:)/.test(v.trim()))o.push(p+': "'+nice(k)+'" is not a valid link');
     if(/^(start|end|EVENT_DATE|opens|closes)$/.test(k)&&isNaN(Date.parse(v)))o.push(p+': "'+nice(k)+'" is not a valid date');
@@ -449,15 +454,21 @@ async function head(){const[o,n]=normRepo(GH.repo).split('/'),b=GH.branch||'main
   const d=(await gql('query($o:String!,$n:String!,$q:String!,$e:String!){repository(owner:$o,name:$n){ref(qualifiedName:$q){target{oid}} object(expression:$e){...on Blob{text isTruncated}}}}',{o,n,q:'refs/heads/'+b,e:b+':js/data.js'})).repository;
   if(!d||!d.ref)throw Error('Repository or branch not found');if(!d.object||d.object.isTruncated)throw Error('Could not read js/data.js');return{oid:d.ref.target.oid,text:d.object.text}}
 const b64=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(b)});
-function merge(rd){ // per-section 3-way merge: base (when loaded) / ours / theirs (GitHub now)
+function merge(rd){ // MEMBERS is compared and committed without unpublished profiles // per-section 3-way merge: base (when loaded) / ours / theirs (GitHub now)
   const out={};[...new Set([...KEYS,...Object.keys(rd)])].forEach(k=>{const o=JSON.stringify(D[k]),r=JSON.stringify(rd[k])??'null';
+    if(k==='MEMBERS'){const a=JSON.stringify(shown(D[k])),base=JSON.stringify(shown(JSON.parse(B[k])));if(a===base)out[k]=rd[k];else if(r===base||r===a)out[k]=shown(D[k]);else throw Error('Members were changed on GitHub. Reload the admin and redo your member changes.');return}
     if(o===B[k]||o===r)out[k]=rd[k];else if(r===B[k])out[k]=D[k];
     else throw Error('"'+k+'" was changed on GitHub (maybe by the Album Builder) and also here. Reload the admin and redo your '+k+' changes.')});return out}
 async function pub(){
+  const now=hiddenList(D.MEMBERS),old=hiddenList(JSON.parse(B.MEMBERS));
+  if(!hiddenOK&&now.length)throw Error('Unpublished profiles cannot be saved right now. Publish them or reload first.');
+  /* save old + new before the commit, so a failed commit cannot lose a profile */
+  if(hiddenOK)await SSCPC_AUTH.admin('members.hidden.set',{list:[...now,...old.filter(o=>!now.some(n=>n.member.name===o.member.name))]});
   for(let t=0;;t++)try{const hd=await head(),m=merge(parse(hd.text)),add=[{path:'js/data.js',contents:await b64(new Blob([ser(m)]))}];
     for(const p in ST)add.push({path:p,contents:await b64(ST[p])});
     await gql('mutation($i:CreateCommitOnBranchInput!){createCommitOnBranch(input:$i){commit{oid}}}',{i:{branch:{repositoryNameWithOwner:normRepo(GH.repo),branchName:GH.branch||'main'},message:{headline:'Update site data from admin portal'},expectedHeadOid:hd.oid,fileChanges:{additions:add}}});
-    D=m;KEYS=Object.keys(D);B=snapK();for(const p in ST)delete ST[p];hist=[JSON.stringify(D)];hi=0;dirty();return}
+    if(hiddenOK)await SSCPC_AUTH.admin('members.hidden.set',{list:now});
+    D={...m,MEMBERS:D.MEMBERS};KEYS=Object.keys(D);B=snapK();for(const p in ST)delete ST[p];hist=[JSON.stringify(D)];hi=0;dirty();return}
   catch(e){if(t>=2||!/oid|head|expected/i.test(e.message))throw e}}
 /* ---------- inbox ---------- */
 const isH=r=>/^handled$/i.test(r.Status||''),sup=()=>X&&X.v>=2,SHEET={registrations:'Registrations',joins:'Join requests',messages:'Messages'};
@@ -651,14 +662,88 @@ function publish(){
   const r=h('pre','box');r.textContent=(L.length||ni?L.slice(0,80).join('\n')+(L.length>80?'\n… and '+(L.length-80)+' more':'')+(ni?'\n+ '+ni+' new image'+(ni>1?'s':'')+' to upload':''):'No changes.');w.append(r);
   const bar=h('div','bar');
   bar.append(btn('Discard all changes',()=>{if(!(ch.length||ni)||!confirm('Throw away all unpublished changes?'))return;D=JSON.parse(JSON.stringify(Object.fromEntries(KEYS.map(k=>[k,JSON.parse(B[k])]))));for(const p in ST)delete ST[p];hist=[JSON.stringify(D)];hi=0;dirty();show('publish')},'ghost'),
-    btn('Download data.js',()=>save('data.js',ser(D),'text/javascript'),'ghost'));
+    btn('Download data.js',()=>save('data.js',ser({...D,MEMBERS:shown(D.MEMBERS)}),'text/javascript'),'ghost'));
   const f={};const g=h('div','bd');[['repo','GitHub repository (owner/name)'],['branch','Branch'],['token','Fine-grained access token (Contents: read and write, this repo only)']].forEach(([k,l])=>{const i=h('input','in');if(k==='token')i.type='password';i.value=GH[k]||(k==='branch'?'main':'');f[k]=i;g.append(field(l,i))});
   const pb=btn('Publish to GitHub',async()=>{GH={repo:normRepo(f.repo.value),branch:f.branch.value.trim()||'main',token:f.token.value.trim()};localStorage.gh=JSON.stringify(GH);
     if(errs.length||!(ch.length||ni)){st.textContent=errs.length?'Fix the problems above first.':'Nothing to publish.';return}
     st.textContent='Publishing…';pb.disabled=true;try{await pub();show('publish');$('#main').append(h('p','note','Published. The live site updates in about a minute.'))}catch(e){st.textContent=e.message;pb.disabled=false}});
   bar.append(pb);w.append(bar,st,g,h('p','note','The token is kept in this browser only (shared with the Album Builder). Use a device you trust, and sign out of shared computers.'));return w}
 /* ---------- shell ---------- */
-const TABS=[['home','Home',home],['inbox','Inbox',inbox],['events','Events',()=>ed(D,'EVENTS','')],['albums','Albums',albums],['members','Members',()=>ed(D,'MEMBERS','')],['slides','Slides',()=>ed(D,'SLIDES','')],['learn','Learn',learn],['selection','Selection',selDone],['photos','Votes',photos],['users','Users',()=>SSCPC_USERS.users()],['passkey','Passkey',()=>SSCPC_USERS.passkey()],['site','Site',site],['publish','Publish',publish]];
+/* unpublished profiles live in the database, never in data.js */
+const CT_DEF={"heading": "Committee", "lead": "Meet the students who lead, organize, and contribute to the journey of our Photography Club. Together, we work to create opportunities for learning, creativity, collaboration, and meaningful experiences.", "position": "Position", "phone": "Phone", "grade": "Grade", "interests": "Photography interests", "specialties": "Specialties"};
+let hiddenOK=false;
+const shown=G=>G.map(g=>({...g,members:g.members.filter(m=>!m.hidden)}));
+const hiddenList=G=>G.flatMap(g=>g.members.map((member,index)=>({group:g.title,index,member})).filter(x=>x.member.hidden));
+async function loadHidden(){hiddenOK=false;try{const{list}=await SSCPC_AUTH.admin('members.hidden.get');
+  list.forEach(x=>{let g=D.MEMBERS.find(g=>g.title===x.group);if(!g)D.MEMBERS.push(g={title:x.group,exec:true,members:[]});
+    const at=g.members.findIndex(m=>m.name===x.member.name);if(at>-1)g.members[at]=x.member;else g.members.splice(x.index,0,x.member)});hiddenOK=true}catch(e){}}
+/* ---------- committee members: edits the MEMBERS draft; Publish puts it live ---------- */
+const canEdit=()=>SSCPC_AUTH.can('content:edit');
+const MF=[['name','Full name *',60],['role','Committee position *',60],['grade','Grade',30],['phone','Phone (public on the website)',20],['note','Personal introduction',1000,1],['bio','Biography',1500,1],];
+const SOC=['facebook','instagram','linkedin','youtube','tiktok','website'],TAGS=[['interests','Photography interests (comma separated)'],['specialties','Specialties (comma separated)']];
+function memberForm(g,m){
+  if(!canEdit())return;
+  const d=$('#dlg'),isNew=!m,cur=m||{},f={},errs=h('p','note mm-err');let blob=null,url='';
+  errs.setAttribute('role','alert');d.innerHTML='';d.append(h('div','ttl',isNew?'Add member':'Edit member'));
+  const pv=h('img','mm-prev'),file=h('input','in');pv.alt='Photo preview';file.type='file';file.accept='image/jpeg,image/png,image/webp';
+  const preview=src=>{pv.src=src;pv.hidden=!src};pv.onerror=()=>pv.hidden=true;preview(cur.photo?(URLS[cur.photo]||'../'+cur.photo):'');
+  file.onchange=async()=>{const x=file.files[0];blob=null;errs.textContent='';if(!x)return;
+    if(!/^image\/(jpeg|png|webp)$/.test(x.type)||x.size>15e6){errs.textContent='Choose a JPG, PNG or WebP photo under 15 MB.';file.value='';return}
+    try{blob=await shrink(x,false,1600);url=URL.createObjectURL(blob);preview(url)}catch(e){errs.textContent='That photo could not be read. Try another file.';file.value=''}};
+  d.append(pv,field(cur.photo?'Replace photo':'Upload photo',file));
+  MF.forEach(([k,l,max,long])=>{const i=h(long?'textarea':'input','in');if(long)i.rows=4;i.maxLength=max;i.value=cur[k]||'';f[k]=i;d.append(field(l,i))});
+  TAGS.forEach(([k,l])=>{const i=h('input','in');i.maxLength=300;i.value=(cur[k]||[]).join(', ');f[k]=i;d.append(field(l,i))});
+  const links=h('div','mm-links'),addLink=(k,u)=>{const r=h('div','mm-link'),sel=h('select','in'),i=h('input','in');SOC.forEach(o=>sel.append(new Option(nice(o),o)));sel.value=k;i.type='url';i.value=u;i.placeholder='https://…';sel.setAttribute('aria-label','Platform');i.setAttribute('aria-label','Link');r.append(sel,i,btn('Remove',()=>r.remove(),'ghost'));links.append(r)};
+  SOC.forEach(k=>{const u=(cur.social&&cur.social[k])||cur[k];if(u)addLink(k,u)});
+  d.append(h('strong',0,'Social media links'),links,btn('+ Add link',()=>addLink('facebook',''),'ghost'));
+  const pub=h('input'),pl=h('label','mm-check');pub.type='checkbox';pub.checked=!cur.hidden;pl.append(pub,' Published (visible on the website)');d.append(pl);
+  const read=()=>{const v={};MF.forEach(([k])=>v[k]=f[k].value.trim());TAGS.forEach(([k])=>v[k]=f[k].value.split(',').map(x=>x.trim()).filter(Boolean));
+    v.social={};links.querySelectorAll('.mm-link').forEach(r=>{const u=r.querySelector('input').value.trim();if(u)v.social[r.querySelector('select').value]=u});return v};
+  d.append(btn('Preview',()=>{window.COMMITTEE_TEXT=D.COMMITTEE_TEXT;const src=blob?url:cur.photo?(URLS[cur.photo]||'../'+cur.photo):'';d.close();previewMember({...read(),photo:src},{isConnected:true,focus:()=>d.showModal()})},'ghost'));
+  const ok=btn(isNew?'Add member':'Save changes',()=>{
+    if(!canEdit()){errs.textContent='Your account does not have permission to do that.';return}
+    const v=read(),bad=[];
+    if(v.name.length<2)bad.push('Enter the full name (at least 2 characters).');
+    if(!v.role)bad.push('Enter the committee position.');
+    if(D.MEMBERS.some(x=>x.members.some(o=>o!==m&&o.name.trim().toLowerCase()===v.name.toLowerCase())))bad.push('A member with this name already exists.');
+    if(v.phone&&!/^\+?[\d ()-]{9,20}$/.test(v.phone))bad.push('Enter a valid phone number.');
+    Object.keys(v.social).forEach(k=>{if(!/^https:\/\/\S+\.\S+$/.test(v.social[k]))bad.push(nice(k)+' link must start with https://')});
+    if(bad.length){errs.textContent=bad.join(' ');return}
+    const t=m||{name:'',role:'',photo:''};
+    MF.forEach(([k])=>{if(v[k]||k==='name'||k==='role')t[k]=v[k];else delete t[k]});
+    TAGS.forEach(([k])=>{if(v[k].length)t[k]=v[k];else delete t[k]});
+    SOC.forEach(k=>delete t[k]);if(Object.keys(v.social).length)t.social=v.social;else delete t.social;
+    if(pub.checked)delete t.hidden;else t.hidden=true;
+    if(blob){const slug=v.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'member',path='images/members/'+slug+'-'+Date.now().toString(36)+'.jpg';ST[path]=blob;URLS[path]=url;t.photo=path}
+    if(isNew)g.members.push(t);
+    d.close();dirty();show('members')});
+  d.append(errs,ok,' ',btn('Cancel',()=>d.close(),'ghost'));d.showModal()}
+function members(){
+  const w=h('div');if(!canEdit()){w.append(h('p','note','Your account does not have permission to manage members.'));return w}
+  w.append(h('p','note','Changes are saved as a draft. Press <b>Publish</b> to put them on the website.'));
+  const done=()=>{dirty();show('members')},move=(a,i,by)=>{const j=i+by;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];done()};
+  const mini=(t,label,fn)=>{const b=h('button','mini',t);b.type='button';b.title=label;b.setAttribute('aria-label',label);b.onclick=fn;return b};
+  const remove=(a,i,msg)=>{if(canEdit()&&confirm(msg)){a.splice(i,1);done()}};
+  if(!hiddenOK)w.append(h('p','note mm-err','Unpublished profiles could not be loaded, so unpublishing is unavailable. Reload after the updated /api files are deployed.'));
+  const txt=h('details','it'),tb=h('div','bd');txt.append(h('summary',0,'Section text and labels'),tb);
+  Object.keys(CT_DEF).forEach(k=>{const i=h(k==='lead'?'textarea':'input','in');i.value=D.COMMITTEE_TEXT[k]??'';i.oninput=()=>{D.COMMITTEE_TEXT[k]=i.value;dirty()};tb.append(field(nice(k),i))});w.append(txt);
+  D.MEMBERS.forEach((g,gi)=>{
+    const box=h('section','card mm-group'),title=h('input','in'),ex=h('input'),exl=h('label','mm-check');
+    title.value=g.title;title.maxLength=80;title.oninput=()=>{g.title=title.value;dirty()};
+    ex.type='checkbox';ex.checked=!!g.exec;ex.onchange=()=>{g.exec=ex.checked;dirty()};exl.append(ex,' Large photo cards');
+    const tools=h('div','bar');tools.append(exl,mini('↑','Move group up',()=>move(D.MEMBERS,gi,-1)),mini('↓','Move group down',()=>move(D.MEMBERS,gi,1)),
+      mini('✕','Delete group',()=>remove(D.MEMBERS,gi,'Delete the group "'+g.title+'" and its '+g.members.length+' member(s)?')));
+    box.append(field('Group title *',title),tools);
+    g.members.forEach((m,i)=>{
+      const row=h('div','mm-row'),img=h('img'),who=h('div','mm-who'),act=h('div','mm-act');
+      img.alt='';img.onerror=()=>img.style.visibility='hidden';if(m.photo)img.src=URLS[m.photo]||'../'+m.photo;else img.style.visibility='hidden';
+      who.append(h('strong',0,esc(m.name)),h('small',0,esc(m.role)+(m.hidden?' (unpublished)':'')));
+      act.append(mini('↑','Move '+m.name+' up',()=>move(g.members,i,-1)),mini('↓','Move '+m.name+' down',()=>move(g.members,i,1)),btn('Edit',()=>memberForm(g,m),'ghost'),btn(m.hidden?'Publish':'Unpublish',()=>{if(!canEdit())return;if(m.hidden)delete m.hidden;else m.hidden=true;done()},'ghost'),
+        btn('Delete',()=>remove(g.members,i,'Delete '+m.name+' ('+m.role+') from the committee?'),'ghost'));
+      row.append(img,who,act);box.append(row)});
+    box.append(btn('+ Add member',()=>memberForm(g)));w.append(box)});
+  w.append(btn('+ Add group',()=>{D.MEMBERS.push({title:'New group',exec:false,members:[]});done()},'ghost'));return w}
+const TABS=[['home','Home',home],['inbox','Inbox',inbox],['events','Events',()=>ed(D,'EVENTS','')],['albums','Albums',albums],['members','Members',members],['slides','Slides',()=>ed(D,'SLIDES','')],['learn','Learn',learn],['selection','Selection',selDone],['photos','Votes',photos],['users','Users',()=>SSCPC_USERS.users()],['passkey','Passkey',()=>SSCPC_USERS.passkey()],['site','Site',site],['publish','Publish',publish]];
 const IC={home:'⌂',inbox:'✉',events:'◷',albums:'▣',members:'☺',slides:'❏',learn:'✎',selection:'✓',photos:'★',users:'☻',passkey:'⚿',site:'⚙',publish:'⇪'};
 /* Which permission each section needs. The server enforces its own checks on every request; this only decides what is shown. */
 const NEED={home:'portal:access',inbox:'inbox:read',events:'content:edit',albums:'content:edit',members:'content:edit',slides:'content:edit',learn:'content:edit',selection:'photos:manage',photos:'votes:read',users:'users:view',passkey:'passkey:manage',site:'settings:manage',publish:'content:publish'};
@@ -702,12 +787,13 @@ window.enterPortal=async function(){
   if(D){location.reload();return}                                               /* a different person: start clean */
   const r=await fetch('../js/data.js',{cache:'no-store'});let txt=await r.text();D0=parse(txt);await load();
   if(GH.token&&GH.repo)try{txt=(await head()).text}catch(e){}
-  D=parse(txt);const hadSite=!!D.SITE;D.SITE=fillD(SITE_DEF,D.SITE);D.PDF_CONFIG=D.PDF_CONFIG||{};KEYS=Object.keys(D);B=snapK();if(!hadSite)B.SITE='null';hist=[JSON.stringify(D)];hi=0;ub();
+  D=parse(txt);const hadSite=!!D.SITE;D.SITE=fillD(SITE_DEF,D.SITE);D.PDF_CONFIG=D.PDF_CONFIG||{};const hadCT=!!D.COMMITTEE_TEXT;D.COMMITTEE_TEXT={...CT_DEF,...D.COMMITTEE_TEXT};await loadHidden();KEYS=Object.keys(D);B=snapK();if(!hadCT)B.COMMITTEE_TEXT='null';if(!hadSite)B.SITE='null';hist=[JSON.stringify(D)];hi=0;ub();
   window._portalUser=who;buildSidebar();$('#login').classList.add('hide');$('#app').classList.remove('hide');show(allowed(tab)?tab:'home')};
 $('#undo').onclick=()=>jump(-1);$('#redo').onclick=()=>jump(1);
 if(localStorage.at)document.documentElement.dataset.theme=localStorage.at;
 addEventListener('beforeunload',e=>{if(D&&(changed().length||Object.keys(ST).length)){e.preventDefault();e.returnValue=''}});
 </script>
+<script src="../js/members.js?v=4"></script>
 <script src="/admin/auth.js" defer></script>
 <script src="/admin/users.js" defer></script>
 </body>
