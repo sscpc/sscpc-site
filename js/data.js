@@ -3760,3 +3760,13 @@ const SITE = {
     "copyright": "© 2026 SSCPC · St. Sylvester's College Photography Club. All rights reserved."
   }
 };
+
+const COMMITTEE_TEXT = {
+  "heading": "Committee",
+  "lead": "Meet the students who lead, organize, and contribute to the journey of our Photography Club. Together, we work to create opportunities for learning, creativity, collaboration, and meaningful experiences.",
+  "position": "Position",
+  "phone": "Phone",
+  "grade": "Grade",
+  "interests": "Photography interests",
+  "specialties": "Specialties"
+};
