@@ -192,7 +192,7 @@ const SV=(d,x)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const IC={chk:SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),x:SV('<path d="M6 6l12 12M18 6L6 18"/>'),l:SV('<path d="M15 5l-7 7 7 7"/>'),r:SV('<path d="M9 5l7 7-7 7"/>'),star:SV('<path d="M12 3.5l2.7 5.5 6 .9-4.4 4.2 1 6-5.3-2.8-5.3 2.8 1-6L3.3 9.9l6-.9z"/>',2),plus:SV('<path d="M12 5v14M5 12h14"/>'),up:SV('<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',2),rl:SV('<path d="M3 12a9 9 0 109-9H8M8 3L5 6l3 3"/>',2),rr:SV('<path d="M21 12a9 9 0 11-9-9h4M16 3l3 3-3 3"/>',2),back:SV('<path d="M15 5l-7 7 7 7"/>',2.2),pub:SV('<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',2),zip:SV('<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',2)};
 const $=s=>document.querySelector(s),h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 /* album-builder v3: photo editor (rotate / crop / captions), publish through the admin sign-in, pipelined uploads */
-const FULL=1440,THUMB=520,COVER=1100,Q_FULL=.82,Q_THUMB=.78,Q_COVER=.84,PART=60e6,MB_PER_PHOTO=.34;
+const FULL=2560,THUMB=800,COVER=1600,Q_FULL=.92,Q_THUMB=.86,Q_COVER=.9,MAX_BYTES=2.5e6,PART=60e6,MB_PER_PHOTO=1.2;
 let D=null,E=null,GH=JSON.parse(localStorage.gh||'{}'),busy=false,uid=0,AUTH={state:'checking',csrf:'',user:null,label:'',can:false},SRV={ok:false,repo:''};
 const NAMES=t=>[...t.matchAll(/^const (\w+) =/gm)].map(m=>m[1]);
 const parse=t=>new Function(t+';return {'+NAMES(t).join(',')+'}')();
@@ -223,9 +223,11 @@ function renderEdit(im,e,max){
   const M=[[1,0,0,1,0,0],[0,1,-1,0,hh,0],[-1,0,0,-1,w,hh],[0,-1,1,0,0,w]][r],x=c.getContext('2d');x.imageSmoothingQuality='high';
   x.setTransform(k*M[0],k*M[1],k*M[2],k*M[3],k*(M[4]-cx),k*(M[5]-cy));x.drawImage(im,0,0);return c}
 const edited=t=>!!(t.rot||t.crop);
+/* the server accepts about 2.6 MB per photo, so a very detailed one steps its quality down until it fits */
+async function fit(c,q){let b=await toBlob(c,q);while(b.size>MAX_BYTES&&q>.6){q-=.04;b=await toBlob(c,q)}return b}
 async function make(t){const im=await bmp(t.file),big=edited(t)?renderEdit(im,t,FULL):scaled(im,FULL),sm=scaled(big,THUMB);im.close&&im.close();
-  const r={full:await toBlob(big,Q_FULL),thumb:await toBlob(sm,Q_THUMB)};big.width=sm.width=0;return r}
-async function makeCover(blob,t){const im=await bmp(blob),c=t&&edited(t)?renderEdit(im,t,COVER):scaled(im,0,COVER),b=await toBlob(c,Q_COVER);im.close&&im.close();c.width=0;return b}
+  const r={full:await fit(big,Q_FULL),thumb:await toBlob(sm,Q_THUMB)};big.width=sm.width=0;return r}
+async function makeCover(blob,t){const im=await bmp(blob),c=t&&edited(t)?renderEdit(im,t,COVER):scaled(im,0,COVER),b=await fit(c,Q_COVER);im.close&&im.close();c.width=0;return b}
 
 /* tile previews + duplicate detection (small decode of every photo, a few at a time) */
 async function prep(t){
