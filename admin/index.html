@@ -216,7 +216,7 @@ a.tbtn{text-decoration:none;display:inline-block}
 </style>
 <link rel="stylesheet" href="/admin/auth.css">
 <link rel="stylesheet" href="/admin/users.css">
-<link rel="stylesheet" href="../css/committee.css?v=5">
+<link rel="stylesheet" href="../css/committee.css?v=6">
 </head>
 <body>
 
@@ -460,12 +460,13 @@ function merge(rd){ // MEMBERS is compared and committed without unpublished pro
     if(o===B[k]||o===r)out[k]=rd[k];else if(r===B[k])out[k]=D[k];
     else throw Error('"'+k+'" was changed on GitHub (maybe by the Album Builder) and also here. Reload the admin and redo your '+k+' changes.')});return out}
 async function pub(){
+  if(new Set(D.MEMBERS.map(g=>g.title.trim().toLowerCase())).size<D.MEMBERS.length)throw Error('Two committee groups have the same title. Rename one.');
   const now=hiddenList(D.MEMBERS),old=hiddenList(JSON.parse(B.MEMBERS));
   if(!hiddenOK&&now.length)throw Error('Unpublished profiles cannot be saved right now. Publish them or reload first.');
   /* save old + new before the commit, so a failed commit cannot lose a profile */
   if(hiddenOK)await SSCPC_AUTH.admin('members.hidden.set',{list:[...now,...old.filter(o=>!now.some(n=>n.member.name===o.member.name))]});
   for(let t=0;;t++)try{const hd=await head(),m=merge(parse(hd.text)),add=[{path:'js/data.js',contents:await b64(new Blob([ser(m)]))}];
-    for(const p in ST)add.push({path:p,contents:await b64(ST[p])});
+    for(const p in ST)if(JSON.stringify(D).includes(JSON.stringify(p)))add.push({path:p,contents:await b64(ST[p])});
     await gql('mutation($i:CreateCommitOnBranchInput!){createCommitOnBranch(input:$i){commit{oid}}}',{i:{branch:{repositoryNameWithOwner:normRepo(GH.repo),branchName:GH.branch||'main'},message:{headline:'Update site data from admin portal'},expectedHeadOid:hd.oid,fileChanges:{additions:add}}});
     if(hiddenOK)await SSCPC_AUTH.admin('members.hidden.set',{list:now});
     D={...m,MEMBERS:D.MEMBERS};KEYS=Object.keys(D);B=snapK();for(const p in ST)delete ST[p];hist=[JSON.stringify(D)];hi=0;dirty();return}
@@ -793,7 +794,7 @@ $('#undo').onclick=()=>jump(-1);$('#redo').onclick=()=>jump(1);
 if(localStorage.at)document.documentElement.dataset.theme=localStorage.at;
 addEventListener('beforeunload',e=>{if(D&&(changed().length||Object.keys(ST).length)){e.preventDefault();e.returnValue=''}});
 </script>
-<script src="../js/members.js?v=4"></script>
+<script src="../js/members.js?v=5"></script>
 <script src="/admin/auth.js" defer></script>
 <script src="/admin/users.js" defer></script>
 </body>

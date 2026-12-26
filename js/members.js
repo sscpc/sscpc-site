@@ -129,7 +129,6 @@
       else ph.classList.add('none');
       inner.append(ph,el('div','mc-role',m.role),el('div','mc-name',m.name));
       if(m.grade)inner.append(el('div','mc-grade',m.grade));
-      if(g.exec){card.id='mem-'+norm(m.name);EXEC[norm(m.name)]=card.id}
       card.append(inner);clickable(card,m);grid.append(card);
     });
     root.append(grid);
