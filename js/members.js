@@ -136,7 +136,7 @@
     if(reduce){timer=setTimeout(finish,0);return}
     ov.style.clipPath=ALL;ov.classList.add('is-anim');void ov.offsetWidth;
     ov.style.clipPath=insetOf(lastBtn);
-    timer=setTimeout(finish,900);
+    timer=setTimeout(finish,620);
   }
   function onKey(e){
     if(e.key==='Escape'){e.preventDefault();closeProfile();return}
@@ -174,7 +174,7 @@
     else{
       ov.style.clipPath=insetOf(btn);ov.classList.add('is-anim');void ov.offsetWidth;
       ov.classList.add('is-open');ov.style.clipPath=ALL;
-      timer=setTimeout(()=>{ov.classList.remove('is-anim');ov.style.clipPath=''},1000);
+      timer=setTimeout(()=>{ov.classList.remove('is-anim');ov.style.clipPath=''},700);
     }
     ov.querySelector('.jd-close').focus({preventScroll:true});
   }

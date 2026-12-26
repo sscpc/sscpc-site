@@ -30,7 +30,7 @@ function tick(){
 tick();setInterval(tick,1000);
 
 /* loading screen: 9_second_loading_screen_v7 — 3 dots, back dot arcs
-   up and over the front two each step. 9 steps x 1s = 9 seconds total. */
+   up and over the front two each step. 3 steps x 0.7s = about 2 seconds. */
 (function(){
   const root=document.documentElement,loader=document.getElementById('loader');
   if(!loader){root.classList.remove('loading','intro-hold');return}
@@ -57,7 +57,7 @@ tick();setInterval(tick,1000);
   const cs=getComputedStyle(loader);
   const GAP=parseFloat(cs.getPropertyValue('--ld-gap'))||42;
   const RADIUS=parseFloat(cs.getPropertyValue('--ld-radius'))||52;
-  const TOTAL_STEPS=9,STEP_TIME=1000;
+  const TOTAL_STEPS=3,STEP_TIME=700;
 
   let order=[maroon,ivory,navy]; /* order[i] = dot currently in slot i (0=left/first, 2=right/last) */
 

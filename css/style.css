@@ -16,7 +16,7 @@
 
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
-html{--ld-sweep-time:1.9s;--ld-sweep-x:-135%;--ld-sweep-y:-14%;--ld-sweep-tilt:5deg}
+html{--ld-sweep-time:1.1s;--ld-sweep-x:-135%;--ld-sweep-y:-14%;--ld-sweep-tilt:5deg}
 html.loading{overflow:hidden}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:.92rem;line-height:1.8;-webkit-font-smoothing:antialiased}
 a{color:inherit}

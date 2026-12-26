@@ -73,7 +73,7 @@
     ['moment-swara-ranjana-hall.jpg', 'Orchestra and singers on stage at Swara Ranjana \'24'],
     ['moment-hisawes-full-stage.jpg', 'Full troupe of Kandyan dancers on stage at the Hisawes Thabeema Kalaeli Mangalyaya \'24']
   ];
-  var SECONDS_PER_PHOTO = 7; // glide speed: one photo width every 7 seconds, slow and cinematic (raise = slower)
+  var SECONDS_PER_PHOTO = 9; // glide speed: one photo width every 9 seconds, slow and cinematic (raise = slower)
   var RESUME_AFTER = 4000;   // ms of quiet after a visitor scrolls before gliding resumes
 
   var row = document.getElementById('momentsRow');

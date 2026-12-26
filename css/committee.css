@@ -20,3 +20,11 @@
 .jd.jd-cm .jd-links{margin-top:2rem}
 @media(prefers-reduced-motion:reduce){.cm-photo::after,.cm-name{transition:none}}
 .jd.jd-cm .jd-name::after{display:none}
+/* quicker movement than the judges' profile */
+.jd.jd-cm.is-anim{transition-duration:.65s}
+@media(prefers-reduced-motion:no-preference){
+  .jd.jd-cm [data-r]{transition-duration:.6s,.7s;transition-delay:calc(var(--d,0s) * .5)}
+  .jd.jd-cm [data-r="img"]{transition-duration:.8s;transition-delay:calc(var(--d,0s) * .5)}
+  .jd.jd-cm .jd-ln>span{transition-duration:.75s;transition-delay:calc(var(--d,0s) * .5)}
+  .jd.jd-cm .jd-pcap,.jd.jd-cm .jd-cue{transition-delay:calc(var(--d,0s) * .5)}
+}
