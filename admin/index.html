@@ -25,8 +25,8 @@ body,input,select,textarea,button,td,th,label,summary{font-family:var(--body);fo
 #login .vf{width:min(24rem,100%);text-align:center}
 #login img{width:54px;margin-bottom:.8rem}
 .ttl{font-family:var(--heading);font-size:1.6rem;line-height:1.2;margin-bottom:1rem}
-.in{width:100%;padding:.7rem .85rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);font:inherit;font-size:.85rem;border-radius:0}
-.in:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 40%,transparent)}
+.in:not(:where(.jd *)){width:100%;padding:.7rem .85rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);font:inherit;font-size:.85rem;border-radius:0}
+.in:not(:where(.jd *)):focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 40%,transparent)}
 #login .in{background:#080b22;color:#f4f1e4;border-color:rgba(244,241,228,.28);margin:1rem 0}
 .app{display:grid;grid-template-columns:14rem 1fr;min-height:100vh}
 .side{position:sticky;top:0;height:100vh;background:var(--surface);border-right:1px solid var(--line);padding:1.2rem .8rem;display:flex;flex-direction:column;gap:.2rem}
@@ -130,7 +130,7 @@ body{background:var(--bg);color:var(--ink)}
 .stats .card strong{font-size:1.7rem;line-height:1.1}
 .tbl,.sx,details.it,fieldset,div.box,pre.box,dialog{border-radius:var(--r)}
 .tbl,.sx,details.it,div.box,pre.box{box-shadow:var(--shadow)}
-.in{border-radius:12px}
+.in:not(:where(.jd *)){border-radius:12px}
 .mini{border-radius:8px}
 .chip{border-radius:999px}
 .app .btn{border-radius:999px;clip-path:none}
@@ -216,7 +216,8 @@ a.tbtn{text-decoration:none;display:inline-block}
 </style>
 <link rel="stylesheet" href="/admin/auth.css">
 <link rel="stylesheet" href="/admin/users.css">
-<link rel="stylesheet" href="../css/committee.css?v=6">
+<link rel="stylesheet" href="../css/judges-v6.css?v=2">
+<link rel="stylesheet" href="../css/committee.css?v=7">
 </head>
 <body>
 
@@ -794,7 +795,7 @@ $('#undo').onclick=()=>jump(-1);$('#redo').onclick=()=>jump(1);
 if(localStorage.at)document.documentElement.dataset.theme=localStorage.at;
 addEventListener('beforeunload',e=>{if(D&&(changed().length||Object.keys(ST).length)){e.preventDefault();e.returnValue=''}});
 </script>
-<script src="../js/members.js?v=5"></script>
+<script src="../js/members.js?v=6"></script>
 <script src="/admin/auth.js" defer></script>
 <script src="/admin/users.js" defer></script>
 </body>
