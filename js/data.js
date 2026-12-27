@@ -3232,7 +3232,8 @@ const MEMBERS = [
         "grade": "Grade 12",
         "photo": "images/members/kushan-dananjaya.jpg",
         "portrait": "images/members/kushan-dananjaya.png",
-        "note": "Photography allows us to see the world from different perspectives, and every photographer brings something unique. As Vice President, I hope to support members in discovering their creative styles while encouraging them to learn from one another. Through practical experiences, creative challenges, and club activities, I hope we can build a friendly community where everyone can experiment and grow."
+        "note": "Photography allows us to see the world from different perspectives, and every photographer brings something unique. As Vice President, I hope to support members in discovering their creative styles while encouraging them to learn from one another. Through practical experiences, creative challenges, and club activities, I hope we can build a friendly community where everyone can experiment and grow.",
+        "phone": "72 528 1395"
       },
       {
         "name": "Ravindu Wijesundara",
@@ -3248,7 +3249,8 @@ const MEMBERS = [
         "grade": "Grade 13",
         "photo": "images/members/navod-niroshana.jpg",
         "portrait": "images/members/navod-niroshana.png",
-        "note": "A photograph can capture a moment, but a collection can tell an entire story. As Editor, I hope to document and showcase the creativity, achievements, activities, and memorable moments of our Photography Club. Through photographs, written content, and creative presentations, I want to preserve our journey throughout the year. Every member has a unique perspective worth sharing."
+        "note": "A photograph can capture a moment, but a collection can tell an entire story. As Editor, I hope to document and showcase the creativity, achievements, activities, and memorable moments of our Photography Club. Through photographs, written content, and creative presentations, I want to preserve our journey throughout the year. Every member has a unique perspective worth sharing.",
+        "phone": "075 086 1917"
       },
       {
         "name": "Minindu Gunasekara",
@@ -3256,21 +3258,24 @@ const MEMBERS = [
         "grade": "Grade 12",
         "photo": "images/members/minindu-gunasekara.jpg",
         "portrait": "images/members/minindu-gunasekara.png",
-        "note": "Photography and media are powerful ways of telling stories and connecting people. As Media Coordinator, I hope to capture and share our Photography Club’s journey through photographs, videos, social media, and digital platforms. I want to showcase our activities along with the creativity, teamwork, and memorable moments behind them. Through effective media coverage, I hope to strengthen our digital presence."
+        "note": "Photography and media are powerful ways of telling stories and connecting people. As Media Coordinator, I hope to capture and share our Photography Club’s journey through photographs, videos, social media, and digital platforms. I want to showcase our activities along with the creativity, teamwork, and memorable moments behind them. Through effective media coverage, I hope to strengthen our digital presence.",
+        "phone": "075 531 5354"
       },
       {
         "name": "Sanula Abeydeera",
         "role": "Chief Organizer",
         "grade": "Grade 12",
         "photo": "images/members/sanula-abeydeera.jpg",
-        "note": "Every successful event begins with an idea, but turning it into reality requires teamwork, preparation, and dedication. As Chief Organizer, I hope to transform creative ideas into well-planned activities and memorable experiences. From photography projects and competitions to workshops and special events, I look forward to working with the committee and members to encourage participation and creativity."
+        "note": "Every successful event begins with an idea, but turning it into reality requires teamwork, preparation, and dedication. As Chief Organizer, I hope to transform creative ideas into well-planned activities and memorable experiences. From photography projects and competitions to workshops and special events, I look forward to working with the committee and members to encourage participation and creativity.",
+        "phone": "077 715 4274"
       },
       {
         "name": "Sithum Hansana",
         "role": "Committee Member",
         "photo": "images/members/sithum-hansana-my5nv58f.jpg",
         "grade": "12",
-        "phone": "076 629 7026"
+        "phone": "076 629 7026",
+        "note": "\"Being part of the Photography Club is an opportunity to learn, share ideas, and contribute to something meaningful. As a Committee Member, I hope to support our activities, encourage fellow members, and help create an environment where everyone feels inspired to explore their creativity. Through teamwork, dedication, and shared experiences, we can make every moment and every project worthwhile.\""
       }
     ]
   }
