@@ -41,23 +41,28 @@
     return call('/api/admin', { action: 'articles.list' }).then(function (d) {
       if (!d.ok) return fail(d);
       $('editor').hidden = false; $('list').textContent = '';
+      function make(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
+      if (!d.articles.length) $('list').appendChild(make('li', 'none', 'No articles yet. Fill in the form below to write the first one.'));
       d.articles.forEach(function (a) {
-        var li = document.createElement('li'), e = document.createElement('button'), x = document.createElement('button');
-        e.textContent = 'Edit'; e.onclick = function () { edit(a); window.scrollTo(0, 0); };
-        x.textContent = 'Delete'; x.onclick = function () {
-          if (x.textContent === 'Delete') { x.textContent = 'Press again to delete'; return; }
+        var li = make('li'), pic = make(a.image ? 'img' : 'span', 'thumb'), info = make('div', 'info');
+        if (a.image) { pic.src = a.image.replace(/^images/, '/images'); pic.alt = ''; }
+        info.append(make('b', '', a.title), make('span', 'chip' + (a.published ? ' live' : ''), a.published ? 'Published' : 'Draft'));
+        var e = make('button', 'btn ghost', 'Edit'), x = make('button', 'btn ghost danger', 'Delete');
+        e.onclick = function () { edit(a); document.querySelector('.split').scrollIntoView({ behavior: 'smooth' }); };
+        x.onclick = function () {
+          if (x.textContent === 'Delete') { x.textContent = 'Press again'; return; }
           call('/api/admin', { action: 'articles.delete', id: a.id }).then(load, fail);
         };
-        li.append(a.title + (a.published ? ' ' : ' (draft) '), e, ' ', x);
+        li.append(pic, info, e);
         if (a.published) {
-          var share = document.createElement('button'), url = location.origin + '/articles/' + a.id;
-          share.textContent = 'Share';
+          var share = make('button', 'btn ghost', 'Share'), url = location.origin + '/articles/' + a.id;
           share.onclick = function () {
             if (navigator.share) navigator.share({ title: a.title, text: a.summary, url: url }).catch(function () {});
             else navigator.clipboard.writeText(url).then(function () { share.textContent = 'Link copied'; });
           };
-          li.append(' ', share);
-        } $('list').appendChild(li);
+          li.appendChild(share);
+        }
+        li.appendChild(x); $('list').appendChild(li);
       });
     });
   }
@@ -88,6 +93,6 @@
   preview();
   call('/api/auth', { action: 'session' }).then(function (s) {
     if (!s.authenticated) return fail({ message: 'Sign in to the admin portal first, then open this page again.' });
-    csrf = s.csrf; $('msg').textContent = ''; return load();
+    csrf = s.csrf; $('msg').textContent = ''; var u = s.user || {}; $('who').textContent = u.fullName || u.username || 'Signed in'; $('who').classList.add('live'); return load();
   }).catch(fail);
 })();
