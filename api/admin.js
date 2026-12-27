@@ -68,7 +68,7 @@ function createHandler(deps) {
 
       // 3. Must hold the permission for this action.
       const needs = {
-        'members.hidden.get': 'content:edit', 'members.hidden.set': 'content:publish',
+        insights: 'content:edit', 'members.hidden.get': 'content:edit', 'members.hidden.set': 'content:publish',
         inbox: 'inbox:read', votes: 'votes:read', set: 'inbox:write',
         'users.list': 'users:view', 'users.update': 'users:manage', 'users.delete': 'users:delete',
         'passkey.status': 'passkey:manage', 'passkey.change': 'passkey:manage'
@@ -76,6 +76,7 @@ function createHandler(deps) {
       if (!needs) return send(res, 400, { ok: false, error: 'unknown_action' });
       if (!can(s.user.role, 'portal:access') || !can(s.user.role, needs)) return send(res, 403, { ok: false, error: 'forbidden', message: 'Your account does not have permission to do that.' });
 
+      if (body.action === 'insights') return send(res, 200, { ok: true, report: await (deps.insights || require('./_lib/insights')).report(Number(body.days), now()) });
       if (body.action === 'members.hidden.get') return send(res, 200, { ok: true, list: await store.getHiddenMembers() });
       if (body.action === 'members.hidden.set') {
         const ok = Array.isArray(body.list) && body.list.length <= 200 && body.list.every(x => x && typeof x.group === 'string' && Number.isInteger(x.index) && x.member && typeof x.member.name === 'string' && typeof x.member.role === 'string');

@@ -179,7 +179,7 @@
     await def.build(x, data);
     if (!def.page) NS.finish(x, def.footer ? def.footer(data) : undefined);
     const name = def.filename ? def.filename(data) : id + '.pdf';
-    return { blob: x.doc.output('blob'), name: name, doc: x.doc, x: x };
+    return { blob: x.doc.output('blob'), name: name, doc: x.doc, x: x, id: id };
   };
 
   /* Generate and save straight away (used by buttons that need no preview). */
@@ -188,6 +188,7 @@
     const d = data || (def && typeof def.data === 'function' ? def.data() : {});
     const pdf = await NS.generate(id, d, opts);
     pdf.doc.save(pdf.name);
+    if (window.SSCPCInsights) window.SSCPCInsights.pdf(id);
     return pdf;
   };
 

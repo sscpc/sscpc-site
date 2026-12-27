@@ -59,7 +59,7 @@
     const a=A();
     try{
       const r=await fetch(a.photos[j]);if(!r.ok)throw 0;
-      saveBlob(await r.blob(),fileName(a,API.cur,j));toast('Photo downloaded');
+      saveBlob(await r.blob(),fileName(a,API.cur,j));toast('Photo downloaded');if(window.SSCPCInsights)window.SSCPCInsights.photos(a.name,1);
     }catch(e){window.open(a.photos[j],'_blank','noopener')}
   }
   let zipCtl=null;
@@ -93,6 +93,7 @@
         txt.textContent='Building ZIP'+tag+'…';
         await new Promise(r=>setTimeout(r,30));
         saveBlob(new Blob([makeZip(files)],{type:'application/zip'}),'SSCPC_'+slug(a,i)+(label==='favourites'?'_favourites':label==='selected photos'?'_selected':'')+(parts>1?'_part'+(pi+1)+'of'+parts:'')+'.zip');
+        if(window.SSCPCInsights){window.SSCPCInsights.photos(a.name,sub.length);if(pi===0)window.SSCPCInsights.zip(a.name)}
         await new Promise(r=>setTimeout(r,600));
       }
       toast(parts>1?parts+' ZIP files downloaded':'ZIP downloaded');

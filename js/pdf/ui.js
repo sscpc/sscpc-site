@@ -84,6 +84,7 @@
           const u = URL.createObjectURL(pdf.blob), a = document.createElement('a');
           a.href = u; a.download = pdf.name.replace(/\.pdf$/i, '') + '-' + l.code + '.pdf';
           document.body.appendChild(a); a.click(); a.remove();
+          if (window.SSCPCInsights) window.SSCPCInsights.pdf(pdf.id);
           setTimeout(() => URL.revokeObjectURL(u), 4000);
           msg.textContent = 'Done. Your English PDF above is unchanged.';
         } else msg.textContent = 'Sorry, that PDF could not be created on this device.';
@@ -134,6 +135,7 @@
   NS.saveBlob = function (pdf, suffix) {
     const u = URL.createObjectURL(pdf.blob), a = document.createElement('a');
     a.href = u; a.download = pdf.name.replace(/\.pdf$/i, '') + (suffix || '') + '.pdf';
+    if (window.SSCPCInsights) window.SSCPCInsights.pdf(pdf.id);
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(u), 4000);
   };
@@ -167,6 +169,9 @@
       }
       return pdf;
     }
+    /* the visible download link: counted when it is tapped */
+    if (o.dl) o.dl.__count = o.id;
+    if (o.dl && !o.dl.__counted) { o.dl.__counted = true; o.dl.addEventListener('click', () => { if (window.SSCPCInsights && o.dl.href.startsWith('blob:')) window.SSCPCInsights.pdf(o.dl.__count); }); }
     const first = await run();
     if (o.languagePrompt && o.dl && def && def.languages) {
       o.dl.onclick = async e => {

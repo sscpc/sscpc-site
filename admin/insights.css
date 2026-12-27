@@ -1,0 +1,59 @@
+/* Insights tab charts. Chart colours: a colour-blind-safe set, checked on the white cards. */
+.iv{--iv-1:#3987e5;--iv-2:#d95926;--iv-3:#199e70;--iv-rule:rgba(176,211,255,.14);color:var(--ink)}
+.iv-bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.6rem}
+.iv-note{margin:0 0 .9rem;font-size:.74rem;color:var(--muted)}
+.iv-empty{font-size:.84rem;color:var(--muted)}
+.iv-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin-bottom:.8rem}
+.iv-tile,.iv-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem 1.15rem;min-width:0}
+.iv-tile small{display:block;font-size:.72rem;color:var(--muted)}
+.iv-tile strong{display:block;margin-top:.3rem;font-size:1.7rem;font-weight:600;line-height:1.2}
+.iv-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+.iv-wide{grid-column:1/-1}
+.iv-card h3{margin:0 0 .2rem;font-size:.95rem}
+.iv-cols{position:relative;height:13rem;margin:1.4rem 0 0 2.4rem}
+.iv-grid div{position:absolute;left:0;right:0;border-top:1px solid var(--iv-rule)}
+.iv-grid span{position:absolute;right:calc(100% + .5rem);transform:translateY(-50%);font-size:.66rem;color:var(--muted)}
+.iv-bars{position:absolute;inset:0;display:flex;gap:2px;align-items:stretch}
+.iv-col{flex:1;display:flex;align-items:flex-end;justify-content:center;min-width:0}
+.iv-col i{display:block;width:100%;max-width:24px;background:var(--iv-1);border-radius:4px 4px 0 0}
+.iv-col:hover,.iv-col:focus-visible{background:var(--iv-rule)}
+.iv-axis{display:flex;justify-content:space-between;margin:.4rem 0 0 2.4rem;font-size:.66rem;color:var(--muted)}
+.iv-rows{list-style:none;margin:0;padding:0}
+.iv-rows li{display:grid;grid-template-columns:minmax(5rem,9rem) 1fr auto;gap:.7rem;align-items:center;padding:.32rem 0;font-size:.8rem}
+.iv-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iv-track{display:block;height:12px}
+.iv-track i{display:block;height:100%;background:var(--iv-1);border-radius:0 4px 4px 0}
+.iv-rows b{font-weight:600;font-variant-numeric:tabular-nums}
+.iv-donut{display:flex;flex-wrap:wrap;gap:1.4rem;align-items:center}
+.iv-donut svg{width:9.5rem;height:9.5rem}
+.iv-key{list-style:none;margin:0;padding:0;font-size:.84rem}
+.iv-key li{display:grid;grid-template-columns:10px 5.5rem auto;gap:.55rem;align-items:center;padding:.25rem 0}
+.iv-key i{width:10px;height:10px;border-radius:3px}
+.iv-table{margin-top:.8rem;font-size:.76rem}
+.iv-table summary{cursor:pointer;color:var(--muted)}
+.iv-table table{margin-top:.5rem;border-collapse:collapse}
+.iv-table th,.iv-table td{text-align:left;padding:.25rem 1.2rem .25rem 0;border-bottom:1px solid var(--iv-rule)}
+.iv-tip{position:fixed;z-index:2000;max-width:calc(100vw - 16px);padding:.45rem .7rem;border-radius:8px;background:#f3f0e4;color:#0b1426;font-size:.74rem;pointer-events:none}
+.iv-tip[hidden]{display:none}
+@media(max-width:900px){.iv-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.iv-layout{grid-template-columns:1fr}}
+/* the page behind the cards is always dark, so controls and notes outside the cards use light ink */
+.iv .iv-bar .chip,.iv .iv-bar .btn{color:#e9eeff;background:transparent;border:1px solid rgba(176,211,255,.35)}
+.iv .iv-bar .chip[aria-pressed=true]{background:#f3f0e4;border-color:#f3f0e4;color:#0b1426}
+.iv>.iv-note,.iv>div>.iv-empty{color:#a9bdd7}
+.iv .iv-card .iv-grid div,.iv .iv-table th,.iv .iv-table td{border-color:var(--line)}
+.iv .iv-col:hover,.iv .iv-col:focus-visible{background:var(--line)}
+.iv-live{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem;margin-bottom:.8rem;font-size:.84rem}
+.iv-live i{width:10px;height:10px;border-radius:50%;background:#199e70}
+.iv-live strong{font-size:1.5rem;line-height:1}
+.iv-tile em{display:block;font-style:normal;font-size:.68rem;color:var(--muted);margin-top:.2rem}
+.iv-notes{margin-bottom:.8rem}
+.iv-notes ul{margin:.3rem 0 0;padding-left:1.1rem;font-size:.82rem;line-height:1.7}
+.iv .iv-h{margin:1.3rem 0 .6rem;font-size:1.05rem;color:#f3f0e4}
+.iv .iv-h::after{display:none}
+.iv-mini{display:flex;gap:2px;height:8rem;margin-top:1rem;border-bottom:1px solid var(--line)}
+.iv-ax0{margin-left:0;justify-content:stretch;gap:2px}
+.iv-ax0 span{flex:1;min-width:0;text-align:center;white-space:nowrap;overflow:visible}
+.iv .iv-plain{width:100%;margin-top:.6rem;border-collapse:collapse;font-size:.78rem}
+.iv .iv-plain th,.iv .iv-plain td{text-align:left;padding:.45rem .5rem .45rem 0;border-bottom:1px solid var(--line)}
+.iv .iv-stamp{font-size:.72rem;color:#a9bdd7}
+.iv .iv-wide:not(.iv-layout>*),.iv>div>div>.iv-card{margin-bottom:.8rem}

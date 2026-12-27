@@ -115,7 +115,7 @@
     }
   }
   function openAlbum(i){
-    cur=i;document.documentElement.classList.add('alb-open');updateNav();const a=ALBUMS[i];$('v-title').textContent=a.name;lang($('v-title'),a.name);thumbs.textContent='';
+    cur=i;document.documentElement.classList.add('alb-open');updateNav();const a=ALBUMS[i];if(window.SSCPCInsights)window.SSCPCInsights.album(a.name);$('v-title').textContent=a.name;lang($('v-title'),a.name);thumbs.textContent='';
     const fb=$('v-fb');fb.hidden=!a.facebook;if(a.facebook)fb.href=a.facebook;
     const box=$('v-info'),inf=a.info;box.textContent='';box.hidden=!inf;
     if(inf){

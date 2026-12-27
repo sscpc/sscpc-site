@@ -561,6 +561,7 @@
     try {
       const pdf = await window.SSCPCPdf.generate('tips', { tips: TIPS });
       pdf.doc.save(pdf.name);
+      if (window.SSCPCInsights) window.SSCPCInsights.pdf(pdf.id);
     } catch (e) { addMsg('bot', 'Sorry, the PDF could not be created on this device.'); }
   }
   async function chatPdf() {
@@ -570,6 +571,7 @@
     try {
       const pdf = await window.SSCPCPdf.generate('chat', { turns: turns });
       pdf.doc.save(pdf.name);
+      if (window.SSCPCInsights) window.SSCPCInsights.pdf(pdf.id);
     } catch (e) { addMsg('bot', 'Sorry, the PDF could not be created on this device.'); }
   }
   function doAction(a) {

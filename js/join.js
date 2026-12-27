@@ -102,6 +102,7 @@
 
     let sendErr=null,serverResult=null;
     try{serverResult=await sendForm(fd,'join')}catch(err){sendErr=err}
+    if(!sendErr&&window.SSCPCInsights)window.SSCPCInsights.sent('join');
 
     /* A thrown error (offline, or the script returned a non-OK HTTP
        status) is a genuine failure: nothing was saved. Never show a

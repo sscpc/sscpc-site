@@ -745,10 +745,10 @@ function members(){
       row.append(img,who,act);box.append(row)});
     box.append(btn('+ Add member',()=>memberForm(g)));w.append(box)});
   w.append(btn('+ Add group',()=>{D.MEMBERS.push({title:'New group',exec:false,members:[]});done()},'ghost'));return w}
-const TABS=[['home','Home',home],['inbox','Inbox',inbox],['events','Events',()=>ed(D,'EVENTS','')],['albums','Albums',albums],['members','Members',members],['slides','Slides',()=>ed(D,'SLIDES','')],['learn','Learn',learn],['selection','Selection',selDone],['photos','Votes',photos],['users','Users',()=>SSCPC_USERS.users()],['passkey','Passkey',()=>SSCPC_USERS.passkey()],['site','Site',site],['publish','Publish',publish]];
-const IC={home:'⌂',inbox:'✉',events:'◷',albums:'▣',members:'☺',slides:'❏',learn:'✎',selection:'✓',photos:'★',users:'☻',passkey:'⚿',site:'⚙',publish:'⇪'};
+const TABS=[['home','Home',home],['insights','Insights',()=>window.SSCPCInsightsView()],['inbox','Inbox',inbox],['events','Events',()=>ed(D,'EVENTS','')],['albums','Albums',albums],['members','Members',members],['slides','Slides',()=>ed(D,'SLIDES','')],['learn','Learn',learn],['selection','Selection',selDone],['photos','Votes',photos],['users','Users',()=>SSCPC_USERS.users()],['passkey','Passkey',()=>SSCPC_USERS.passkey()],['site','Site',site],['publish','Publish',publish]];
+const IC={home:'⌂',insights:'▥',inbox:'✉',events:'◷',albums:'▣',members:'☺',slides:'❏',learn:'✎',selection:'✓',photos:'★',users:'☻',passkey:'⚿',site:'⚙',publish:'⇪'};
 /* Which permission each section needs. The server enforces its own checks on every request; this only decides what is shown. */
-const NEED={home:'portal:access',inbox:'inbox:read',events:'content:edit',albums:'content:edit',members:'content:edit',slides:'content:edit',learn:'content:edit',selection:'photos:manage',photos:'votes:read',users:'users:view',passkey:'passkey:manage',site:'settings:manage',publish:'content:publish'};
+const NEED={home:'portal:access',insights:'content:edit',inbox:'inbox:read',events:'content:edit',albums:'content:edit',members:'content:edit',slides:'content:edit',learn:'content:edit',selection:'photos:manage',photos:'votes:read',users:'users:view',passkey:'passkey:manage',site:'settings:manage',publish:'content:publish'};
 const allowed=k=>!NEED[k]||SSCPC_AUTH.can(NEED[k]);
 function buildSidebar(){document.querySelectorAll('#side .tab[data-t]').forEach(b=>b.remove());TABS.forEach(([k,t])=>{if(k==='events'||!allowed(k))return;const b=h('button','tab','<i class="ic">'+(IC[k]||'•')+'</i>'+t);b.dataset.t=k;b.onclick=()=>show(k);$('#side').insertBefore(b,$('.sp'))})}
 /* ---------- account menu (avatar circle in the blue bar; same on phone and desktop) ---------- */
@@ -784,6 +784,7 @@ function show(n){if(!allowed(n))n='home';tab=n;document.querySelectorAll('.tab[d
 let D0;
 /* Called by auth.js once the server has confirmed a session whose role allows the portal. */
 window.enterPortal=async function(){
+  try{localStorage.setItem('sscpc-no-count','1')}catch(e){}   /* the team's own visits are not counted */
   const who=(SSCPC_AUTH.user||{}).username;
   if(D&&window._portalUser===who){buildSidebar();$('#app').classList.remove('hide');show(tab);return}   /* signed back in after a timeout: keep unsaved edits */
   if(D){location.reload();return}                                               /* a different person: start clean */
@@ -795,8 +796,10 @@ $('#undo').onclick=()=>jump(-1);$('#redo').onclick=()=>jump(1);
 if(localStorage.at)document.documentElement.dataset.theme=localStorage.at;
 addEventListener('beforeunload',e=>{if(D&&(changed().length||Object.keys(ST).length)){e.preventDefault();e.returnValue=''}});
 </script>
+<link rel="stylesheet" href="/admin/insights.css?v=2">
 <script src="../js/members.js?v=7"></script>
 <script src="/admin/auth.js" defer></script>
 <script src="/admin/users.js" defer></script>
+<script src="/admin/insights.js?v=2" defer></script>
 </body>
 </html>
