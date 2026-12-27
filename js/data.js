@@ -2909,7 +2909,8 @@ const MEMBERS = [
         "role": "Assistant Secretary",
         "grade": "Grade 12",
         "photo": "images/members/ravindu-wijesundara.jpg",
-        "note": "Being part of a photography club is about more than taking photographs; it is about learning, teamwork, sharing experiences, and creating memories. As Assistant Secretary, I hope to support the committee in organizing activities and maintaining communication among members. I look forward to contributing to workshops, competitions, projects, and initiatives that help everyone develop their skills."
+        "note": "Being part of a photography club is about more than taking photographs; it is about learning, teamwork, sharing experiences, and creating memories. As Assistant Secretary, I hope to support the committee in organizing activities and maintaining communication among members. I look forward to contributing to workshops, competitions, projects, and initiatives that help everyone develop their skills.",
+        "phone": "0703966930"
       },
       {
         "name": "Navod Niroshana",
