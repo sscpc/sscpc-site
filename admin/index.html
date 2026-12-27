@@ -750,7 +750,7 @@ function members(){
       row.append(img,who,act);box.append(row)});
     box.append(btn('+ Add member',()=>memberForm(g)));w.append(box)});
   w.append(btn('+ Add group',()=>{D.MEMBERS.push({title:'New group',exec:false,members:[]});done()},'ghost'));return w}
-const TABS=[['home','Home',home],['insights','Insights',()=>window.SSCPCInsightsView()],['inbox','Inbox',inbox],['events','Events',()=>ed(D,'EVENTS','')],['albums','Albums',albums],['members','Members',members],['slides','Slides',()=>ed(D,'SLIDES','')],['articles','Articles',()=>h('div')],['selection','Selection',selDone],['photos','Votes',photos],['users','Users',()=>SSCPC_USERS.users()],['passkey','Passkey',()=>SSCPC_USERS.passkey()],['site','Site',site],['publish','Publish',publish]];
+const TABS=[['home','Home',home],['insights','Insights',()=>window.SSCPCInsightsView()],['inbox','Inbox',inbox],['events','Events',()=>ed(D,'EVENTS','')],['albums','Albums',albums],['members','Members',members],['slides','Slides',()=>ed(D,'SLIDES','')],['articles','Articles',()=>window.SSCPCArticlesView(D.LEARN)],['selection','Selection',selDone],['photos','Votes',photos],['users','Users',()=>SSCPC_USERS.users()],['passkey','Passkey',()=>SSCPC_USERS.passkey()],['site','Site',site],['publish','Publish',publish]];
 const IC={home:'⌂',insights:'▥',articles:'✐',inbox:'✉',events:'◷',albums:'▣',members:'☺',slides:'❏',learn:'✎',selection:'✓',photos:'★',users:'☻',passkey:'⚿',site:'⚙',publish:'⇪'};
 /* Which permission each section needs. The server enforces its own checks on every request; this only decides what is shown. */
 const NEED={home:'portal:access',insights:'content:edit',articles:'content:publish',inbox:'inbox:read',events:'content:edit',albums:'content:edit',members:'content:edit',slides:'content:edit',learn:'content:edit',selection:'photos:manage',photos:'votes:read',users:'users:view',passkey:'passkey:manage',site:'settings:manage',publish:'content:publish'};
@@ -783,7 +783,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.acct-btn');
   if(b){const m=b.parentNode.querySelector('.acct-menu'),open=m.hidden;m.hidden=!open;b.setAttribute('aria-expanded',String(open));return}
   const it=e.target.closest('.acct-menu a,.acct-menu button');if(it||!e.target.closest('.acct-menu'))closeAcct()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAcct(true)});
-function show(n){if(!allowed(n))n='home';if(n==='articles'){location.href='/admin/articles.html';return}tab=n;document.querySelectorAll('.tab[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===n));
+function show(n){if(!allowed(n))n='home';tab=n;document.querySelectorAll('.tab[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===n));
   const m=$('#main'),t=TABS.find(x=>x[0]===n);m.innerHTML='';const tb=h('header','topbar');tb.innerHTML='<span class="tt">'+esc(t[1])+'</span><span class="td">'+esc(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Colombo',weekday:'long',day:'numeric',month:'long'}).format(new Date()))+'</span><span class="sp2"></span>';
   const tp=h('button','tbtn','Publish');tp.type='button';tp.onclick=()=>show('publish');const ab=h('a','tbtn ghostw','Album Builder');ab.href='../tools/album-builder.html';ab.className+=' tb-wide';tb.append(...(allowed('publish')?[ab,tp]:[]),acctMenu());m.append(tb,t[2]());scrollTo(0,0);ub();const on=document.querySelector('.tab[data-t][aria-selected=true]');if(on&&on.scrollIntoView)try{on.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}}
 let D0;
@@ -806,5 +806,8 @@ addEventListener('beforeunload',e=>{if(D&&(changed().length||Object.keys(ST).len
 <script src="/admin/auth.js?v=3" defer></script>
 <script src="/admin/users.js?v=3" defer></script>
 <script src="/admin/insights.js?v=3" defer></script>
+<link rel="stylesheet" href="/admin/articles.css?v=3">
+<script src="/js/article-view.js" defer></script>
+<script src="/admin/articles.js?v=3" defer></script>
 </body>
 </html>
