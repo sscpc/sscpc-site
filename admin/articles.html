@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Articles | SSCPC Admin</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&display=swap"><link rel="stylesheet" href="/css/articles.css"></head><body class="art-page adm"><main class="wide">
+<a href="/admin/">&larr; Admin portal</a><h1>Articles</h1><p id="msg" role="status">Loading…</p>
+<div id="editor" hidden>
+<input id="title" placeholder="Title" aria-label="Title" maxlength="150"><input id="summary" placeholder="Short summary (shown when shared)" aria-label="Summary" maxlength="300">
+<input id="edition" placeholder="Edition label, e.g. PHOTOGRAPHY EDITION" aria-label="Edition label"><input id="date" placeholder="Date, e.g. DECEMBER 2026" aria-label="Date">
+<input id="image" placeholder="Cover picture (choose a file below, or paste a link)" aria-label="Picture link" maxlength="500"><label>Upload cover <input type="file" accept="image/*" data-for="image"></label><br><label>Place of this picture <select id="pos1"><option value="wide">Wide, under the title</option><option value="lt">Left column, top</option><option value="lm">Left column, middle</option><option value="lb">Left column, bottom</option><option value="rt" selected>Right column, above the box</option><option value="rb">Right column, below the box</option></select></label><br>
+<textarea id="body" rows="12" placeholder="Article text (leave an empty line between paragraphs)" aria-label="Article text" maxlength="20000"></textarea>
+<input id="photo2" placeholder="Second picture" aria-label="Second picture"><label>Upload second picture <input type="file" accept="image/*" data-for="photo2"></label><br><label>Place of this picture <select id="pos2"><option value="wide">Wide, under the title</option><option value="lt">Left column, top</option><option value="lm" selected>Left column, middle</option><option value="lb">Left column, bottom</option><option value="rt">Right column, above the box</option><option value="rb">Right column, below the box</option></select></label><br>
+<input id="photo3" placeholder="Third picture" aria-label="Third picture"><label>Upload third picture <input type="file" accept="image/*" data-for="photo3"></label><br><label>Place of this picture <select id="pos3"><option value="wide">Wide, under the title</option><option value="lt">Left column, top</option><option value="lm">Left column, middle</option><option value="lb" selected>Left column, bottom</option><option value="rt">Right column, above the box</option><option value="rb">Right column, below the box</option></select></label><br>
+<input id="sideTitle" placeholder="Side box heading" aria-label="Side box heading"><textarea id="sideText" rows="6" placeholder="Side box text" aria-label="Side box text"></textarea>
+<p><label>Page colour <input type="color" id="color" value="#0b3a6f" style="width:4rem"></label></p>
+<label><input type="checkbox" id="published" style="width:auto"> Published (visible to everyone)</label>
+<p><button id="save">Save article</button> <button id="new">New article</button></p><p><button id="import">Import the photography tips as drafts</button></p>
+<h2>Preview</h2><div id="preview"></div>
+<h2>Saved articles</h2><ul id="list"></ul></div>
+</main><script src="/js/data.js"></script><script src="/js/article-view.js"></script><script src="/admin/articles.js"></script></body></html>

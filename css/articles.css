@@ -1,0 +1,24 @@
+.art-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:1rem;margin-bottom:1.5rem}
+.art-card{display:flex;flex-direction:column;gap:.5rem;padding:1rem;border:1px solid rgba(128,128,128,.35);border-radius:12px;text-decoration:none;color:inherit}
+.art-card img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
+.art-page{margin:0;background:#0b0d12;color:#eee;font:17px/1.7 system-ui,sans-serif;padding:1.5rem}
+.art-page main,.adm main{max-width:44rem;margin:auto}
+.art-page a{color:#8ab8ff}.art-page img{max-width:100%;border-radius:12px}
+.art-date{opacity:.65}.art-body{white-space:pre-wrap;overflow-wrap:anywhere}
+.art-share{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:2rem}
+.art-share a,.art-share button,.adm button{font:inherit;padding:.4rem .9rem;border:1px solid #567;border-radius:8px;background:transparent;color:#8ab8ff;text-decoration:none;cursor:pointer}
+.adm input,.adm textarea{width:100%;box-sizing:border-box;margin:.3rem 0;padding:.6rem;font:inherit;border-radius:8px;border:1px solid #567;background:#151922;color:#eee}
+.adm li{margin:.5rem 0}
+.art-page main.wide{max-width:60rem}
+.mag{background:var(--accent);padding:clamp(.5rem,2vw,1.5rem);margin:1rem 0;color:#111}
+.mag-sheet{background:#fff;border-radius:18px;padding:clamp(1rem,5vw,4rem)}
+.mag-top{display:flex;justify-content:space-between;gap:1rem;font-weight:700;font-size:.85rem;text-transform:uppercase;border-bottom:1px solid #111;padding-bottom:.6rem}
+.mag h1{font:500 clamp(2rem,7vw,4.2rem)/1.05 'Cormorant Garamond',Georgia,serif;color:var(--accent);text-transform:uppercase;margin:.6rem 0 1rem;overflow-wrap:anywhere}
+.mag-cols{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;align-items:start;font-size:.9rem;line-height:1.6;overflow-wrap:anywhere}
+.mag-cols p{text-align:justify;margin:0 0 .9rem;white-space:pre-line}
+.art-page .mag img{display:block;width:100%;border-radius:0;margin:0 0 1rem}
+.mag aside{background:var(--accent);color:#fff;padding:1.2rem 1.4rem;margin-bottom:1rem}
+.mag img+aside{margin-top:-1rem}
+.adm select{font:inherit;padding:.3rem;margin:0 0 .8rem}
+.mag aside h2{font:500 1.8rem/1.2 'Cormorant Garamond',Georgia,serif;text-transform:uppercase;margin:0 0 .8rem}
+@media(max-width:640px){.mag-cols{grid-template-columns:1fr}.mag img+aside{margin-top:0}}

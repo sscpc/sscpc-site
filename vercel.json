@@ -88,5 +88,11 @@
     "api/album-builder.js": {
       "maxDuration": 10
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/articles/:id",
+      "destination": "/api/article?id=:id"
+    }
+  ]
 }
