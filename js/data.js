@@ -3264,6 +3264,13 @@ const MEMBERS = [
         "grade": "Grade 12",
         "photo": "images/members/sanula-abeydeera.jpg",
         "note": "Every successful event begins with an idea, but turning it into reality requires teamwork, preparation, and dedication. As Chief Organizer, I hope to transform creative ideas into well-planned activities and memorable experiences. From photography projects and competitions to workshops and special events, I look forward to working with the committee and members to encourage participation and creativity."
+      },
+      {
+        "name": "Sithum Hansana",
+        "role": "Committee Member",
+        "photo": "images/members/sithum-hansana-my5nv58f.jpg",
+        "grade": "12",
+        "phone": "076 629 7026"
       }
     ]
   }
