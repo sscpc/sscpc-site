@@ -3272,7 +3272,7 @@ const MEMBERS = [
       {
         "name": "Sithum Hansana",
         "role": "Committee Member",
-        "photo": "images/members/sithum-hansana-my5nv58f.jpg",
+        "photo": "images/members/sithum-hansana-my5objns.jpg",
         "grade": "12",
         "phone": "076 629 7026",
         "note": "\"Being part of the Photography Club is an opportunity to learn, share ideas, and contribute to something meaningful. As a Committee Member, I hope to support our activities, encourage fellow members, and help create an environment where everyone feels inspired to explore their creativity. Through teamwork, dedication, and shared experiences, we can make every moment and every project worthwhile.\""
