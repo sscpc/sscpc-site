@@ -28,6 +28,21 @@ module.exports = {
   async findUser(username) { return toUser((await db('select ' + COLS + ' from users where lower(username) = $1 limit 1', [username])).rows[0]); },
   async findUserById(id) { return toUser((await db('select ' + COLS + ' from users where id = $1::bigint', [id])).rows[0]); },
 
+  /* WhatsApp numbers live in their own table (created on first use), so sign-in never depends on it. */
+  async phoneTable() {
+    await db('create table if not exists user_phones (user_id bigint primary key references users(id) on delete cascade, phone text not null)');
+  },
+  async setPhone(id, phone) {
+    await this.phoneTable();
+    if (!phone) await db('delete from user_phones where user_id = $1', [id]);
+    else await db('insert into user_phones (user_id, phone) values ($1, $2) on conflict (user_id) do update set phone = excluded.phone', [id, phone]);
+  },
+  async getPhones(ids) {
+    await this.phoneTable();
+    const r = await db('select user_id, phone from user_phones where user_id = any($1::bigint[])', [ids]);
+    return r.rows.reduce((m, x) => { m[String(x.user_id)] = x.phone; return m; }, {});
+  },
+
   /* Called only after the email code is verified. Returns the new user, or null if the username/email was taken meanwhile. */
   async createVerifiedUser(u) {
     try {

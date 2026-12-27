@@ -230,7 +230,7 @@
     if (first) { $('#' + first).focus(); return; }
 
     busy(fUp, true, 'Creating your account…');
-    api('register', { fullName: name.replace(/\s+/g, ' ').trim(), username: user, email: email, passkey: p1, confirmPasskey: p2, acceptTerms: true }).then(function (r) {
+    api('register', { fullName: name.replace(/\s+/g, ' ').trim(), username: user, email: email, phone: $('#suPhone').value, passkey: p1, confirmPasskey: p2, acceptTerms: true }).then(function (r) {
       busy(fUp, false);
       var b = r.body || {};
       if (r.status === 202 && b.ok) { $('#suPass').value = ''; $('#suPass2').value = ''; showSent(b, email, user); return; }

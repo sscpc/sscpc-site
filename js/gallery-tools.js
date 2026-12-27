@@ -7,6 +7,7 @@
   const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
   const pad=n=>String(n).padStart(2,'0');
   const ICON={
+    like:'<path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 2.5 2.5L12.5 9H19a2 2 0 0 1 2 2.4l-1.4 7a2 2 0 0 1-2 1.6H7"/>',
     heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
     share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/>',
     down:'<path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 20h16"/>',
@@ -165,17 +166,30 @@
   }
 
   /* ---------- lightbox tools ---------- */
-  let lbFav;
+  let lbFav,lbLike;
+  /* likes: remembered in this browser, counted anonymously for Admin > Insights */
+  let liked=new Set();
+  try{liked=new Set(JSON.parse(localStorage.getItem('sscpc-likes'))||[])}catch(e){}
+  function toggleLike(j){
+    const p=A().photos[j],on=!liked.has(p);
+    on?liked.add(p):liked.delete(p);
+    try{localStorage.setItem('sscpc-likes',JSON.stringify([...liked]))}catch(e){}
+    if(window.SSCPCInsights)window.SSCPCInsights.like(p,on);
+    lbRefresh();
+  }
   function buildLb(){
     const bottom=document.querySelector('#lb .pv-bottom');if(!bottom||$('gt-lb'))return;
     const row=el('div','gt-lb');row.id='gt-lb';
+    lbLike=btn('gt-lb-b gt-like','like','Like');lbLike.onclick=()=>toggleLike(API.idx);
     lbFav=btn('gt-lb-b','heart','Favourite');lbFav.onclick=()=>toggleFav(API.idx);
     const sh=btn('gt-lb-b','share','Share');sh.onclick=()=>share(photoUrl(A(),API.idx),A().name);
     const dl=btn('gt-lb-b','down','Download');dl.onclick=()=>downloadOne(API.idx);
-    row.append(lbFav,sh,dl);bottom.prepend(row);
+    row.append(lbLike,lbFav,sh,dl);bottom.prepend(row);
   }
   function lbRefresh(){
     if(!lbFav||$('lb').hidden)return;
+    const l=liked.has(A().photos[API.idx]);
+    lbLike.classList.toggle('on',l);lbLike.setAttribute('aria-pressed',l);lbLike.querySelector('span').textContent=l?'Liked':'Like';
     const f=favs.has(A().photos[API.idx]);
     lbFav.classList.toggle('on',f);lbFav.setAttribute('aria-pressed',f);lbFav.querySelector('span').textContent=f?'Favourited':'Favourite';
   }

@@ -137,6 +137,9 @@ function createHandler(deps) {
             if (!acct) return taken('username', 'That username or email was just taken. Please try again.');
           }
 
+          const phone = require('./_lib/validate').checkPhone(body.phone);
+          if (phone.ok && phone.value && store.setPhone) { try { await store.setPhone(acct.id, phone.value); } catch (e) { console.error('[auth] phone not saved'); } }
+
           let emailSent = true;
           try { await issueAndSend(acct); } catch (e) { emailSent = false; console.error('[auth] verification email failed:', (e && e.message) || 'unknown'); }
           await store.addAttempt('register:' + ip);

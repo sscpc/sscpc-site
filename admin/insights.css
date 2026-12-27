@@ -57,3 +57,8 @@
 .iv .iv-plain th,.iv .iv-plain td{text-align:left;padding:.45rem .5rem .45rem 0;border-bottom:1px solid var(--line)}
 .iv .iv-stamp{font-size:.72rem;color:#a9bdd7}
 .iv .iv-wide:not(.iv-layout>*),.iv>div>div>.iv-card{margin-bottom:.8rem}
+
+.iv-liked{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(8rem,1fr));gap:.8rem}
+.iv-liked li{display:flex;flex-direction:column;gap:.25rem;font-size:.78rem;min-width:0}
+.iv-liked img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
+.iv-liked span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.7}

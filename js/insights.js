@@ -80,6 +80,7 @@
   window.SSCPCInsights = {
     album(n) { n = clean(n); if (n && !opened[n]) { opened[n] = 1; count('album', n); } },
     photos(n, q) { n = clean(n); if (n) count('dlphoto', n, q || 1); },
+    like(p, on) { count('like', p, on ? 1 : -1); },
     zip(n) { n = clean(n); if (n) count('dlzip', n); },
     pdf(id) { count('pdf', ['join', 'register', 'card', 'tips', 'chat'].indexOf(id) > -1 ? id : 'other'); },
     sent(form) { count('sent', form); }

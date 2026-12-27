@@ -49,6 +49,13 @@ function checkEmail(raw) {
   if (!m || m[1].length > 64 || /\.\./.test(v) || /^\.|\.@/.test(v)) return { ok: false, message: 'Enter a valid email address, like name@example.com.' };
   return { ok: true, value: v };
 }
+/* WhatsApp number, stored as digits with the country code. Empty is allowed. 07XXXXXXXX is read as Sri Lankan. */
+function checkPhone(raw) {
+  let v = String(raw == null ? '' : raw).replace(/[\s()-]/g, '');
+  if (!v) return { ok: true, value: '' };
+  if (/^0\d{9}$/.test(v)) v = '94' + v.slice(1); else v = v.replace(/^(\+|00)/, '');
+  return /^[1-9]\d{8,14}$/.test(v) ? { ok: true, value: v } : { ok: false, message: 'Enter a valid number, like 0771234567 or +94771234567.' };
+}
 const maskEmail = e => { const [l, d] = String(e).split('@'); return (l ? l[0] : '') + '***@' + (d || ''); };
 
-module.exports = { checkUsername, checkFullName, checkPasskey, checkEmail, maskEmail, normalizeUsername, RESERVED };
+module.exports = { checkUsername, checkFullName, checkPasskey, checkEmail, checkPhone, maskEmail, normalizeUsername, RESERVED };

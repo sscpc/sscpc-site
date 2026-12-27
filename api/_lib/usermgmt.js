@@ -1,10 +1,14 @@
 /* User management and shared-passkey settings. Called only from api/admin.js, after it has confirmed the session,
    the CSRF token and the permission for the action. The rules about WHO may change WHOM are enforced here, on the server. */
-const { checkUsername, checkFullName, checkEmail, checkPasskey } = require('./validate');
+const { checkUsername, checkFullName, checkEmail, checkPasskey, checkPhone } = require('./validate');
 const { can, canManage, canDelete, ROLES, ROLE_IDS } = require('./permissions');
 
 const STATUSES = ['active', 'suspended'];
 const ID_RE = /^\d{1,15}$/;
+/* a missing number must never stop the Users screen from working */
+async function phones(store, ids) {
+  try { return store.getPhones ? await store.getPhones(ids) : {}; } catch (e) { console.error('[users] phones unavailable:', e && e.code); return {}; }
+}
 const fail = (status, error, message, extra) => ({ status, body: Object.assign({ ok: false, error, message }, extra || {}) });
 const same = (a, b) => String(a) === String(b);
 
@@ -25,7 +29,7 @@ async function list(body, ctx) {
   const pageSize = Number.isInteger(body.pageSize) ? Math.min(100, Math.max(1, body.pageSize)) : 50;
   const page = Number.isInteger(body.page) && body.page > 0 ? body.page : 1;
   const r = await ctx.store.listUsers({ q, role, status, limit: pageSize, offset: (page - 1) * pageSize });
-  return { status: 200, body: { ok: true, users: r.users.map(u => view(u, ctx.actor)), total: r.total, page, pageSize, assignableRoles: can(ctx.actor.role, 'roles:assign') ? ROLE_IDS : [] } };
+  return { status: 200, body: { ok: true, users: await phones(ctx.store, r.users.map(u => u.id)).then(p => r.users.map(u => Object.assign(view(u, ctx.actor), { phone: p[String(u.id)] || '' }))), total: r.total, page, pageSize, assignableRoles: can(ctx.actor.role, 'roles:assign') ? ROLE_IDS : [] } };
 }
 
 async function isLastSuperAdmin(target, store) {
@@ -74,8 +78,18 @@ async function update(body, ctx) {
     else { if (body.status === 'suspended' && await isLastSuperAdmin(target, store)) return LAST(); patch.status = body.status; changes.push('status ' + target.status + ' to ' + body.status); }
   }
 
+  let phone = null;
+  if ('phone' in body) {
+    const c = checkPhone(body.phone);
+    if (!c.ok) errors.phone = c.message; else phone = c.value;
+  }
+
   if (Object.keys(errors).length) return fail(400, 'validation', 'Please fix the highlighted fields.', { errors });
-  if (!Object.keys(patch).length) return { status: 200, body: { ok: true, user: view(target, actor), changed: false } };
+  if (phone !== null) {
+    await store.setPhone(target.id, phone);
+    await ctx.audit('user_update', target.username + ': phone', target.id);
+  }
+  if (!Object.keys(patch).length) return { status: 200, body: { ok: true, user: view(target, actor), changed: phone !== null } };
 
   const updated = await store.updateUser(target.id, patch);
   if (!updated) return fail(409, 'conflict', 'Someone else just used that username or email. Please try another.');

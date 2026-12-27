@@ -20,9 +20,10 @@ const VALID = {
   visitor: i => i === '', visit: i => i === '', loyalty: one(['New', 'Returning']),
   tab: one(TABS), source: one(SOURCES), device: one(DEVICES), stay: one(STAY),
   pdf: one(PDFS), sent: one(FORMS), click: one(LINKS),
-  album: name, dlphoto: name, dlzip: name
+  album: name, dlphoto: name, dlzip: name,
+  like: i => i.length <= 120 && /^images\/[\w\/.() -]+$/.test(i) && i.indexOf('..') < 0
 };
-const NAMED = ['album', 'dlphoto', 'dlzip']; /* free text: capped per day so junk cannot fill the database */
+const NAMED = ['album', 'dlphoto', 'dlzip', 'like']; /* free text: capped per day so junk cannot fill the database */
 const MAX_NAMES_PER_DAY = 300;
 const ONLINE_SECONDS = 100;
 
@@ -54,7 +55,7 @@ function createInsights(query) {
       await table();
       const day = dayOf(now);
       for (const e of good) {
-        const q = e.m === 'dlphoto' && Number.isInteger(e.q) ? Math.min(150, Math.max(1, e.q)) : 1; /* one ZIP part holds at most 150 photos */
+        const q = e.m === 'like' && e.q === -1 ? -1 : e.m === 'dlphoto' && Number.isInteger(e.q) ? Math.min(150, Math.max(1, e.q)) : 1; /* -1: a like taken back */ /* one ZIP part holds at most 150 photos */
         await add(day, e.m, e.i, q);
         if (e.m === 'visit') await add(day, 'hour', local(now).slice(11, 13), 1); /* the server's clock, not the visitor's */
       }
@@ -84,7 +85,7 @@ function createInsights(query) {
       const pick = m => items.filter(r => r.metric === m).map(r => ({ item: r.item, n: r.n }));
       const totals = rows => {
         const t = m => rows.filter(r => r.metric === m).reduce((x, r) => x + r.n, 0);
-        return { visitors: t('visitor'), visits: t('visit'), views: t('tab'), photos: t('dlphoto'), zips: t('dlzip'), pdfs: t('pdf'), sent: t('sent') };
+        return { visitors: t('visitor'), visits: t('visit'), views: t('tab'), photos: t('dlphoto'), zips: t('dlzip'), pdfs: t('pdf'), sent: t('sent'), likes: Math.max(0, t('like')) };
       };
       const series = [];
       for (let k = span - 1; k >= 0; k--) {
@@ -98,6 +99,7 @@ function createInsights(query) {
         online: { n: online.reduce((x, r) => x + r.n, 0), tabs: online },
         tabs: pick('tab'), sources: pick('source'), devices: pick('device'), loyalty: pick('loyalty'), hours: pick('hour'), stay: pick('stay'),
         albums: pick('album').slice(0, 10), photoDownloads: pick('dlphoto').slice(0, 10), zipDownloads: pick('dlzip').slice(0, 10),
+        likedPhotos: pick('like').filter(r => r.n > 0).slice(0, 10),
         pdfs: pick('pdf'), sent: pick('sent'), clicks: pick('click')
       };
     }

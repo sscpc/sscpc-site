@@ -97,6 +97,7 @@
       f.appendChild(row('username', 'Personal username', '<input class="in" name="username" maxlength="24" autocapitalize="none" spellcheck="false" value="' + esc(u.username) + '"' + (canRename ? '' : ' disabled') + '>'));
       f.appendChild(row('email', 'Email address', '<input class="in" name="email" type="email" maxlength="254" value="' + esc(u.email || '') + '"' + (can ? '' : ' disabled') + '>',
         u.emailVerified ? 'Verified. Changing the address marks it as unverified.' : 'Not verified.'));
+      f.appendChild(row('phone', 'WhatsApp number', '<input class="in" name="phone" type="tel" maxlength="20" placeholder="0771234567" value="' + esc(u.phone || '') + '"' + (can ? '' : ' disabled') + '>'));
       var roles = (S.data && S.data.assignableRoles && S.data.assignableRoles.length ? S.data.assignableRoles : [u.role]);
       var two = el('div', 'u-two');
       two.appendChild(row('role', 'Role', '<select class="in" name="role"' + (canRole ? '' : ' disabled') + '>' + roles.concat(roles.indexOf(u.role) < 0 ? [u.role] : []).map(function (r) { return '<option value="' + r + '"' + (r === u.role ? ' selected' : '') + '>' + esc(LABEL[r] || r) + '</option>'; }).join('') + '</select>'));
@@ -106,6 +107,7 @@
       var top = el('div', 'u-err'); top.id = 'e_top'; top.setAttribute('role', 'alert'); f.appendChild(top);
       var foot = el('div', 'u-foot'), save = button('Save changes', function () {}); save.type = 'submit';
       if (u.canDelete) foot.appendChild(Object.assign(button('Delete account', function () { remove(u); }, 'danger'), { className: 'btn danger u-spacer' }));
+      if (u.phone && can) foot.appendChild(button('WhatsApp', function () { notice(u); }, 'ghost'));
       foot.appendChild(button(can ? 'Cancel' : 'Close', closeModal, 'ghost')); if (can) foot.appendChild(save); f.appendChild(foot);
       f.addEventListener('submit', function (e) {
         e.preventDefault(); if (!can) return;
@@ -117,9 +119,15 @@
         if (v.email.trim().toLowerCase() !== (u.email || '')) patch.email = v.email;
         if (canRole && v.role && v.role !== u.role) patch.role = v.role;
         if (v.status && v.status !== u.status && !u.self) patch.status = v.status;
+        if (v.phone.trim() !== (u.phone || '')) patch.phone = v.phone;
         if (Object.keys(patch).length === 1) { closeModal(); return; }
         var go = function () { save.disabled = true; save.textContent = 'Saving…';
-          return A().admin('users.update', patch).then(function () { closeModal(); say('ok', 'Saved changes for ' + u.fullName + '.'); load(); }, function (er) {
+          return A().admin('users.update', patch).then(function (d) {
+            closeModal(); say('ok', 'Saved changes for ' + u.fullName + '.'); load();
+            /* permission granted: offer the WhatsApp message */
+            var granted = (patch.role && patch.role !== 'general') || (patch.status === 'active');
+            if (granted) notice(Object.assign({}, d.user, { phone: v.phone.trim() }));
+          }, function (er) {
             save.disabled = false; save.textContent = 'Save changes';
             var any = false; Object.keys(er.errors || {}).forEach(function (k) { var t = f.querySelector('#e_' + k); if (t) { t.textContent = er.errors[k]; any = true; } });
             if (!any) top.textContent = er.message;
@@ -128,6 +136,22 @@
         else go();
       });
       openModal(f);
+    }
+    function notice(u) {
+      var n = String(u.phone || '').replace(/[\s()+-]/g, '').replace(/^00/, '');
+      if (/^0\d{9}$/.test(n)) n = '94' + n.slice(1);
+      if (!n) { say('err', 'Saved, but there is no WhatsApp number for ' + u.fullName + '. Add it with Edit, then press WhatsApp.'); return; }
+      var role = u.roleLabel || LABEL[u.role] || u.role;
+      var text = 'Hello ' + u.fullName + ',\n\nYou have been granted permission on the SSCPC website.\n\n*Your account*\nUsername: ' + u.username +
+        (u.email ? '\nEmail: ' + u.email : '') + '\nRole: ' + role + '\nStatus: ' + (STATUS[u.status] || u.status) +
+        '\n\nSign in: ' + location.origin + '/admin/\n\nSSCPC Photography Club';
+      var w = el('div', 'u-form'); w.appendChild(el('h3', '', 'Send WhatsApp message'));
+      var box = el('textarea', 'in'); box.rows = 12; box.value = text; box.setAttribute('aria-label', 'Message'); w.appendChild(box);
+      var foot = el('div', 'u-foot');
+      foot.append(button('Not now', closeModal, 'ghost'), button('Open WhatsApp', function () {
+        window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(box.value), '_blank', 'noopener'); closeModal();
+      }));
+      w.appendChild(foot); openModal(w);
     }
     function remove(u) {
       confirmBox({ title: 'Delete ' + u.fullName + '?', body: 'This permanently deletes the account <b>@' + esc(u.username) + '</b> and signs them out. This cannot be undone.', confirmLabel: 'Delete account', danger: true, typeToConfirm: u.username })

@@ -45,6 +45,7 @@
 .gt-lb-b:hover{background:#0a1a30;border-color:#6cc8ff}
 .gt-lb-b.on{background:#e0245e;border-color:#e0245e}
 .gt-lb-b.on svg{fill:currentColor}
+.gt-lb-b.gt-like.on{background:#1f6fd1;border-color:#1f6fd1}
 .gt-lb-rm{color:#ffb4b4}
 @media(max-width:640px){.gt-lb-b{padding:.5rem .55rem;font-size:.58rem;letter-spacing:.06em}.gt-lb-b svg{width:14px;height:14px}}
 /* popups */
