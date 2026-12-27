@@ -51,3 +51,10 @@ html{scroll-behavior:smooth}
 .art-foot{text-align:center;margin:3rem -1rem 0;padding:2rem 1rem;border-top:1px solid rgba(140,180,230,.2);font-size:.85rem}
 .art-page .art-foot img{border-radius:0}
 @media(max-width:700px){.art-nav{flex-wrap:wrap;gap:.5rem}.art-brand{margin-right:auto}.art-nav nav{order:3;flex-basis:100%;margin:0}}
+.art-crumb{align-items:center;gap:.8rem}
+.art-crumb .art-btn{gap:.55rem;min-height:2.75rem;box-sizing:border-box;padding:.6rem 1.35rem;font-size:.85rem;transition:transform .2s,box-shadow .2s,background .2s}
+.art-crumb svg{width:1.05rem;height:1.05rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.art-page .art-crumb a.art-back{background:rgba(255,255,255,.06)}
+.art-page .art-crumb a.art-go{background:linear-gradient(135deg,#8ad8ff,#3f9dff);box-shadow:0 6px 18px rgba(63,157,255,.35)}
+.art-crumb .art-btn:hover{transform:translateY(-2px)}
+.art-back:hover svg{transform:translateX(-4px)}
