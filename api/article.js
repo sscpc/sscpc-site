@@ -23,12 +23,15 @@ module.exports = async (req, res) => {
 <title>${esc(a.title)} | SSCPC</title><meta name="description" content="${esc(a.summary)}"><link rel="canonical" href="${url}">
 <meta property="og:type" content="article"><meta property="og:title" content="${esc(a.title)}"><meta property="og:description" content="${esc(a.summary)}">
 <meta property="og:image" content="${esc(img)}"><meta property="og:url" content="${url}"><meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&display=swap"><link rel="stylesheet" href="/css/articles.css"></head><body class="art-page"><main class="wide">
-<a href="/#learn">&larr; All articles</a>${view(a)}
-<nav class="art-share" aria-label="Share"><b>Share:</b>
-<a href="https://wa.me/?text=${t}%20${u}" target="_blank" rel="noopener">WhatsApp</a>
-<a href="https://www.facebook.com/sharer/sharer.php?u=${u}" target="_blank" rel="noopener">Facebook</a>
-<a href="https://twitter.com/intent/tweet?text=${t}&url=${u}" target="_blank" rel="noopener">X</a>
-<button type="button" id="copy" data-url="${url}">Copy link</button></nav></main><script src="/js/articles.js"></script></body></html>`);
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Poppins:wght@300;500;600;700&display=swap"><link rel="stylesheet" href="/css/articles.css?v=3"></head><body class="art-page">
+<div id="art-progress"></div><header class="art-nav"><a class="art-brand" href="/#home"><img src="/images/logo.png" alt="" width="34" height="34"><b>SSCPC</b></a><nav aria-label="Main"><a href="/#home">Home</a><a href="/#about">About</a><a href="/#spectrum">Spectrum</a><a href="/#gallery">Gallery</a><a href="/#members">Members</a><a href="/#learn" class=on aria-current=page>Articles</a><a href="/#contact">Contact</a></nav><a class="art-btn" href="/#register">Register</a></header>
+<main class="wide"><div class="art-crumb"><a href="/#learn">← Back to articles</a><a href="#share">Share</a></div>${view(a)}
+<nav id="share" class="art-share" aria-label="Share"><b>Enjoyed it? Share this article</b>
+<a class="wa" href="https://wa.me/?text=${t}%20${u}" target="_blank" rel="noopener">WhatsApp</a>
+<a class="fb" href="https://www.facebook.com/sharer/sharer.php?u=${u}" target="_blank" rel="noopener">Facebook</a>
+<a class="tw" href="https://twitter.com/intent/tweet?text=${t}&url=${u}" target="_blank" rel="noopener">X</a>
+<button type="button" class="art-btn" id="copy" data-url="${url}">Copy link</button></nav>
+<section class="art-more"><h2>More articles</h2><div class="art-grid" id="art-grid" data-skip="${a.id}"></div></section></main>
+<footer class="art-foot"><img src="/images/logo.png" alt="" width="38" height="38"><p>The Photography Club of St. Sylvester’s College</p><p><a href="/#home">Home</a> · <a href="/#gallery">Gallery</a> · <a href="/#contact">Contact</a></p></footer><script src="/js/articles.js?v=2"></script><script src="/js/insights.js?v=5"></script></body></html>`);
   } catch (e) { console.error('[article]', e && e.code); out(500, 'text/plain', 'Articles are unavailable right now.'); }
 };

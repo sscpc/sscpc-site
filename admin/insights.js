@@ -162,7 +162,7 @@
     const q = v => { let s = String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
     const rows = [['Section', 'Item', 'Count']];
     d.series.forEach(s => ['visitors', 'visits', 'views', 'downloads'].forEach(k => rows.push(['Daily ' + k, s.day, s[k]])));
-    ['tabs', 'sources', 'devices', 'loyalty', 'hours', 'stay', 'albums', 'photoDownloads', 'zipDownloads', 'likedPhotos', 'pdfs', 'sent', 'clicks'].forEach(k => d[k].forEach(r => rows.push([k, r.item, r.n])));
+    ['tabs', 'sources', 'devices', 'loyalty', 'hours', 'stay', 'albums', 'photoDownloads', 'zipDownloads', 'likedPhotos', 'articleReads', 'articleFinished', 'articleShares', 'pdfs', 'sent', 'clicks'].forEach(k => d[k].forEach(r => rows.push([k, r.item, r.n])));
     const a = el('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' }));
     a.download = 'sscpc-insights-' + d.series[d.series.length - 1].day + '.csv'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
@@ -173,7 +173,7 @@
     live.append(dot, el('strong', null, num(d.online.n)), el('span', null, (d.online.n === 1 ? 'person' : 'people') + ' online now' +
       (d.online.n ? ': ' + d.online.tabs.map(r => (TAB_NAMES[r.item] || r.item) + ' ' + r.n).join(', ') : '')));
     const tiles = el('div', 'iv-tiles');
-    [['Visitors', 'visitors'], ['Visits', 'visits'], ['Page views', 'views'], ['Photos downloaded', 'photos'], ['ZIP downloads', 'zips'], ['PDF downloads', 'pdfs'], ['Forms sent', 'sent'], ['Photo likes', 'likes']].forEach(([k, key]) => {
+    [['Visitors', 'visitors'], ['Visits', 'visits'], ['Page views', 'views'], ['Photos downloaded', 'photos'], ['ZIP downloads', 'zips'], ['PDF downloads', 'pdfs'], ['Forms sent', 'sent'], ['Photo likes', 'likes'], ['Article reads', 'reads']].forEach(([k, key]) => {
       const x = el('div', 'iv-tile'); x.append(el('small', null, k + ', ' + label), el('strong', null, num(t[key])));
       if (p && p[key]) { const c = Math.round((t[key] - p[key]) / p[key] * 100); x.append(el('em', null, (c > 0 ? '▲ ' : c < 0 ? '▼ ' : '') + Math.abs(c) + '% on the period before')); }
       tiles.append(x);
@@ -190,6 +190,10 @@
       bars('Where visitors come from', 'Counted once per visit.', d.sources, 'visits'),
       bars('How long they stay', 'Visits that reached each length.', STAY_NAMES.filter(s => get(d.stay, s[0])).map(s => ({ item: s[1], n: get(d.stay, s[0]) })), 'visits', true)));
     parts.push(heading('Likes'), layout(liked(d.likedPhotos || [])));
+    parts.push(heading('Articles'), layout(
+      bars('Most read articles', 'Times each article was opened.', d.articleReads || [], 'reads'),
+      bars('Read to the end', 'Reached the bottom after at least 15 seconds.', d.articleFinished || [], 'readers'),
+      bars('Shared from the article page', 'Visits where a share button was pressed.', d.articleShares || [], 'shares')));
     parts.push(heading('Downloads'), layout(
       bars('Photos downloaded by album', 'Single photos and photos inside ZIP files.', d.photoDownloads, 'photos'),
       bars('Album ZIP downloads', 'Times a ZIP was downloaded.', d.zipDownloads, 'downloads'),

@@ -31,7 +31,9 @@
 
   const tab = () => { const h = location.hash.slice(1); return TABS.indexOf(h) > -1 ? h : 'home'; };
   /* a random number for this open page only, used for "online now"; never saved on the device */
-  const sid = Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8);
+  /* an article page (/articles/:id) is not one of the home page tabs, so it is not counted as one */
+  const article = document.querySelector('.art-page h1');
+  const sid = article ? undefined : Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8);
 
   const events = [];
   const marks = [];
@@ -48,7 +50,7 @@
     marks.push(['sessionStorage', 'sscpc-visit', '1']);
   }
   let last = tab();
-  events.push({ m: 'tab', i: last });
+  if (!article) events.push({ m: 'tab', i: last });
   /* "already counted" is remembered only after the server confirms, so a lost connection does not lose the visit */
   post({ events, sid, tab: last }).then(ok => { if (ok) marks.forEach(m => set(m[0], m[1], m[2])); });
   addEventListener('hashchange', () => { const t = tab(); if (t !== last) { last = t; post({ events: [{ m: 'tab', i: t }], sid, tab: t }); } });
@@ -69,11 +71,26 @@
   /* taps on contact and social links */
   document.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('a[href]');
-    if (!a) return;
+    if (!a || a.closest('.art-share')) return;
     const h = a.getAttribute('href') || '';
     const hit = [[/wa\.me|whatsapp\.com/i, 'WhatsApp'], [/^tel:/i, 'Phone'], [/^mailto:/i, 'Email'], [/facebook\.com/i, 'Facebook'], [/instagram\.com/i, 'Instagram'], [/youtube\.com|youtu\.be/i, 'YouTube']].find(x => x[0].test(h));
     if (hit) count('click', hit[1]);
   }, true);
+
+  if (article) {
+    const title = article.textContent.trim().slice(0, 120), share = document.querySelector('.art-share');
+    /* each is counted once per visit for each article */
+    const once = m => { const k = 'sscpc-' + m + ':' + location.pathname; if (!get('sessionStorage', k)) { set('sessionStorage', k, '1'); count(m, title); } };
+    once('article');
+    /* "read to the end": the share bar at the bottom has been seen, after at least 15 seconds on screen */
+    let shown = 0, atEnd = false;
+    if (share && window.IntersectionObserver) new IntersectionObserver(x => { atEnd = x[0].isIntersecting; }).observe(share);
+    const timer = setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      if (++shown >= 15 && atEnd) { once('artread'); clearInterval(timer); }
+    }, 1000);
+    if (share) share.addEventListener('click', e => { if (e.target.closest('a,button')) once('artshare'); });
+  }
 
   const opened = {};
   const clean = n => String(n || '').trim().slice(0, 120);
