@@ -208,6 +208,7 @@
   $('#suPass').addEventListener('input', function () { setField('suPass'); banner(fUp); matchHint(); });
   $('#suPass2').addEventListener('input', function () { banner(fUp); matchHint(); });
   $('#suName').addEventListener('input', function () { setField('suName'); banner(fUp); });
+  $('#suPhone').addEventListener('input', function () { setField('suPhone'); banner(fUp); });
   $('#suEmail').addEventListener('input', function () { setField('suEmail'); banner(fUp); });
   $('#suEmail').addEventListener('blur', function () { var m = this.value.trim() && checkEmailField(this.value); if (m) setField('suEmail', 'err', m); });
   $('#suTerms').addEventListener('change', function () { setField('suTerms'); });
@@ -224,18 +225,25 @@
     else if (uState === 'taken' && uChecked !== user) { /* re-check on server */ }
     else if (uState === 'taken') bad('suUser', 'That username is already taken.');
     var em = checkEmailField(email); if (em) bad('suEmail', em); else setField('suEmail');
+    var ph = $('#suPhone').value.replace(/[\s()-]/g, '');
+    if (!/^(0\d{9}|(\+|00)?[1-9]\d{8,14})$/.test(ph)) bad('suPhone', 'Enter your WhatsApp number, like 0771234567.'); else setField('suPhone');
     if (!p1) bad('suPass', 'Enter the shared passkey.'); else setField('suPass');
     if (!p2) bad('suPass2', 'Confirm the shared passkey.'); else if (p1 !== p2) bad('suPass2', 'The passkeys do not match.');
     if (!$('#suTerms').checked) bad('suTerms', 'Please accept the Terms and Conditions to continue.'); else setField('suTerms');
     if (first) { $('#' + first).focus(); return; }
 
     busy(fUp, true, 'Creating your account…');
-    api('register', { fullName: name.replace(/\s+/g, ' ').trim(), username: user, email: email, phone: $('#suPhone').value, passkey: p1, confirmPasskey: p2, acceptTerms: true }).then(function (r) {
+    /* never spin for ever: stop after 30 seconds and say so */
+    var ctl = new AbortController(), tooLong = setTimeout(function () { ctl.abort(); }, 30000);
+    api('register', { fullName: name.replace(/\s+/g, ' ').trim(), username: user, email: email, phone: $('#suPhone').value, passkey: p1, confirmPasskey: p2, acceptTerms: true }, ctl.signal).catch(function () {
+      return { status: 0, body: { message: 'This is taking too long. Check your email for the verification link before trying again.' } };
+    }).then(function (r) {
+      clearTimeout(tooLong);
       busy(fUp, false);
       var b = r.body || {};
       if (r.status === 202 && b.ok) { $('#suPass').value = ''; $('#suPass2').value = ''; showSent(b, email, user); return; }
       if (b.errors) {
-        var map = { fullName: 'suName', username: 'suUser', email: 'suEmail', passkey: 'suPass', confirmPasskey: 'suPass2', terms: 'suTerms' }, f1 = null;
+        var map = { phone: 'suPhone', fullName: 'suName', username: 'suUser', email: 'suEmail', passkey: 'suPass', confirmPasskey: 'suPass2', terms: 'suTerms' }, f1 = null;
         Object.keys(b.errors).forEach(function (k) { if (map[k]) { setField(map[k], 'err', b.errors[k]); f1 = f1 || map[k]; } });
         if (b.error === 'username_taken') { uChecked = user; uState = 'taken'; }
         if (f1) $('#' + f1).focus();
@@ -280,7 +288,7 @@
     if (toSignin) {
       $('#siUser').value = sent.username; setField('siUser'); setField('siPass'); banner(fIn);
       select('signin', false);
-      setTimeout(function () { $('#siPass').focus(); fUp.reset(); ['suName', 'suUser', 'suEmail', 'suPass', 'suPass2', 'suTerms'].forEach(function (id) { setField(id); }); uState = 'idle'; uChecked = ''; back(); }, reduce ? 0 : 420);
+      setTimeout(function () { $('#siPass').focus(); fUp.reset(); ['suName', 'suUser', 'suEmail', 'suPhone', 'suPass', 'suPass2', 'suTerms'].forEach(function (id) { setField(id); }); uState = 'idle'; uChecked = ''; back(); }, reduce ? 0 : 420);
     } else { swap(gone, fUp, '-16px'); setCopy('signup'); setTimeout(function () { $('#suEmail').focus(); }, reduce ? 0 : 400); }
   }
   $('#sentBack').addEventListener('click', function () { leaveSent(true); });

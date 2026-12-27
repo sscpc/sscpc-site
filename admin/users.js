@@ -126,7 +126,11 @@
             closeModal(); say('ok', 'Saved changes for ' + u.fullName + '.'); load();
             /* permission granted: offer the WhatsApp message */
             var granted = (patch.role && patch.role !== 'general') || (patch.status === 'active');
-            if (granted) notice(Object.assign({}, d.user, { phone: v.phone.trim() }));
+            if (d.whatsapp === 'sent') say('ok', 'Saved. WhatsApp message sent to ' + u.fullName + '.');
+            else if (granted) {
+              notice(Object.assign({}, d.user, { phone: v.phone.trim() }));
+              if (d.whatsapp === 'failed') say('err', 'Saved, but the automatic WhatsApp message failed. You can send it yourself.');
+            }
           }, function (er) {
             save.disabled = false; save.textContent = 'Save changes';
             var any = false; Object.keys(er.errors || {}).forEach(function (k) { var t = f.querySelector('#e_' + k); if (t) { t.textContent = er.errors[k]; any = true; } });

@@ -83,7 +83,7 @@ test('field validation: invalid email, names, usernames, missing fields and term
   const t = setup();
   for (const email of ['no-at.com', 'a@b', 'a..b@x.com', '', 'x@y.c', 'sp ace@x.com']) assert.ok((await t.A(t.reg({ email }))).body.errors.email, email);
   const r = await t.A({ action: 'register', fullName: '', username: 'a', email: '', passkey: '', acceptTerms: false });
-  assert.deepEqual(Object.keys(r.body.errors).sort(), ['email', 'fullName', 'passkey', 'terms', 'username']);
+  assert.deepEqual(Object.keys(r.body.errors).sort(), ['email', 'fullName', 'passkey', 'phone', 'terms', 'username']);
   assert.equal((await t.A(t.reg({ acceptTerms: 'true' }))).status, 400);
   assert.equal((await t.A(t.reg({ username: 'admin' }))).status, 400);
   assert.equal(t.store.users.length, 0);

@@ -3,6 +3,8 @@
 const { checkUsername, checkFullName, checkEmail, checkPasskey, checkPhone } = require('./validate');
 const { can, canManage, canDelete, ROLES, ROLE_IDS } = require('./permissions');
 
+const { sendGranted } = require('./whatsapp');
+
 const STATUSES = ['active', 'suspended'];
 const ID_RE = /^\d{1,15}$/;
 /* a missing number must never stop the Users screen from working */
@@ -102,7 +104,17 @@ async function update(body, ctx) {
   // Sensitive change to someone else's account: end their sessions so they sign in again under the new settings.
   if (!self && (patch.role || patch.status === 'suspended' || patch.email || patch.username)) await store.deleteUserSessions(target.id);
   await ctx.audit('user_update', target.username + ': ' + changes.join(', '), target.id);
-  return { status: 200, body: { ok: true, user: view(updated, actor), changed: true } };
+  /* permission granted: message them automatically */
+  let whatsapp;
+  if (updated.status === 'active' && ((patch.role && patch.role !== 'general') || patch.status === 'active')) {
+    const number = (await phones(store, [target.id]))[String(target.id)];
+    whatsapp = await (ctx.sendWhatsApp || sendGranted)(number, {
+      name: updated.fullName, username: updated.username, email: updated.email,
+      role: (ROLES[updated.role] || {}).label || updated.role, status: 'Active'
+    });
+    if (whatsapp === 'sent') await ctx.audit('user_update', target.username + ': WhatsApp message sent', target.id);
+  }
+  return { status: 200, body: { ok: true, user: view(updated, actor), changed: true, whatsapp } };
 }
 
 async function remove(body, ctx) {

@@ -88,6 +88,7 @@ function createHandler(deps) {
         }
 
         case 'register': {
+          const started = Date.now();
           // Only these fields are ever read. A role or status sent by the client is ignored: new accounts are always General Users.
           const name = checkFullName(body.fullName), user = checkUsername(body.username), email = checkEmail(body.email), pk = checkPasskey(body.passkey);
           const errors = {};
@@ -96,6 +97,8 @@ function createHandler(deps) {
           if (!email.ok) errors.email = email.message;
           if (!pk.ok) errors.passkey = pk.message;
           else if (typeof body.confirmPasskey !== 'string' || body.confirmPasskey.trim() !== pk.value) errors.confirmPasskey = 'The passkeys do not match.';
+          const phone = require('./_lib/validate').checkPhone(body.phone);
+          if (!phone.ok || !phone.value) errors.phone = phone.message || 'Enter your WhatsApp number.';
           if (body.acceptTerms !== true) errors.terms = 'Please accept the Terms and Conditions.';
           if (Object.keys(errors).length) return send(res, 400, { ok: false, error: 'validation', errors });
 
@@ -104,9 +107,12 @@ function createHandler(deps) {
             return send(res, 503, { ok: false, error: 'email_not_configured', message: 'Email verification is not set up yet. Please contact the site administrator.' });
           }
           const ek = keyOf(email.value);
-          if (await passkeyBlocked()) return tooMany(FAIL_WINDOW);
-          if (await blocked('register:' + ip, REG_LIMIT, REG_WINDOW)) return tooMany(REG_WINDOW);
-          if ((await blocked('resend:' + ek, 1, COOLDOWN)) || (await blocked('mail:' + ek, MAIL_LIMIT, MAIL_WINDOW)) || (await blocked('mailip:' + ip, MAIL_IP_LIMIT, MAIL_WINDOW))) return tooMany(COOLDOWN, 'A verification email was just sent. Please wait a minute before trying again.');
+          /* all the limit checks at once: one wait on the database instead of up to six */
+          const [pkOver, regOver, justSent, mailOver, ipOver] = await Promise.all([passkeyBlocked(), blocked('register:' + ip, REG_LIMIT, REG_WINDOW),
+            blocked('resend:' + ek, 1, COOLDOWN), blocked('mail:' + ek, MAIL_LIMIT, MAIL_WINDOW), blocked('mailip:' + ip, MAIL_IP_LIMIT, MAIL_WINDOW)]);
+          if (pkOver) return tooMany(FAIL_WINDOW);
+          if (regOver) return tooMany(REG_WINDOW);
+          if (justSent || mailOver || ipOver) return tooMany(COOLDOWN, 'A verification email was just sent. Please wait a minute before trying again.');
 
           // Nothing about existing accounts is revealed until the shared passkey is proven.
           if (!(await verifyPasskey(pk.value, cfg.passkeyHash))) {
@@ -114,7 +120,7 @@ function createHandler(deps) {
             return send(res, 401, { ok: false, error: 'invalid_passkey', message: 'That shared passkey is not correct.' });
           }
           const taken = (field, msg) => send(res, 409, { ok: false, error: field + '_taken', message: msg, errors: { [field]: msg } });
-          const byEmail = await store.findUserByEmail(email.value), byName = await store.findUser(user.value);
+          const [byEmail, byName] = await Promise.all([store.findUserByEmail(email.value), store.findUser(user.value)]);
           let acct;
           if (byEmail) {
             if (byEmail.status !== 'pending' || byEmail.emailVerifiedAt) return taken('email', 'An account with this email already exists.');
@@ -137,13 +143,13 @@ function createHandler(deps) {
             if (!acct) return taken('username', 'That username or email was just taken. Please try again.');
           }
 
-          const phone = require('./_lib/validate').checkPhone(body.phone);
-          if (phone.ok && phone.value && store.setPhone) { try { await store.setPhone(acct.id, phone.value); } catch (e) { console.error('[auth] phone not saved'); } }
+          if (store.setPhone) { try { await store.setPhone(acct.id, phone.value); } catch (e) { console.error('[auth] phone not saved'); } }
 
           let emailSent = true;
+          const beforeMail = Date.now();
           try { await issueAndSend(acct); } catch (e) { emailSent = false; console.error('[auth] verification email failed:', (e && e.message) || 'unknown'); }
-          await store.addAttempt('register:' + ip);
-          if (emailSent) await countMail(acct.id, ek);
+          console.log('[auth] register timing ms: database ' + (beforeMail - started) + ', email ' + (Date.now() - beforeMail));
+          await Promise.all([store.addAttempt('register:' + ip), emailSent ? countMail(acct.id, ek) : null]);
           event('register', acct.username, acct.id, emailSent ? 'verification email sent' : 'verification email FAILED');
           return send(res, 202, { ok: true, emailSent, email: maskEmail(email.value), resendAfter: COOLDOWN, expiresIn: M.TTL_MS / 1000 });
         }

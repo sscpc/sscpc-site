@@ -54,7 +54,7 @@ function setup(opts) {
   }
   const A = (body, o) => call(auth, body, o);
   const M = (body, o) => call(admin, body, o);
-  const reg = over => Object.assign({ action: 'register', fullName: 'Nimal Perera', username: 'nimal.p', email: 'nimal@example.com', passkey: PASSKEY, confirmPasskey: PASSKEY, acceptTerms: true }, over);
+  const reg = over => Object.assign({ action: 'register', fullName: 'Nimal Perera', username: 'nimal.p', email: 'nimal@example.com', phone: '0771234567', passkey: PASSKEY, confirmPasskey: PASSKEY, acceptTerms: true }, over);
   const cookieOf = r => { const c = r.headers['Set-Cookie']; return c ? c.split(';')[0] : ''; };
   const seed = (username, o) => store.seedUser(Object.assign({ username }, o));
   const tokenFrom = mail => { const m = /#token=([A-Za-z0-9_.-]+)/.exec(mail.text); return m && m[1]; };
