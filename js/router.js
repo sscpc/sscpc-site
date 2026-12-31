@@ -52,7 +52,7 @@
     const b=a-L;
     clip(panel,poly(b,a));clip(glow,poly(a-80,a-9));clip(line,poly(a-9,a));clip(trail,poly(b,b+3));
   }
-  const eIn=t=>Math.pow(t,1.6),eOut=t=>1-Math.pow(1-t,1.6);
+  const eIn=t=>t*t*t,eOut=t=>1-Math.pow(1-t,3);
   function run(a0,a1,ms,ease){
     return new Promise(res=>{
       let fin=false;
@@ -66,7 +66,7 @@
       setTimeout(end,ms+150);            /* safety net if the browser pauses animation frames */
     });
   }
-  const MS=320;
+  const MS=560;            /* slower sweep so the change can be followed */
 
   /* change the hash while the screen is covered and wait until the router has swapped the tab */
   function swapTo(id){
@@ -90,6 +90,7 @@
     busy=true;measure();ov.classList.add('on');paint(0);
     await run(0,MID,MS,eIn);
     await swapTo(id);
+    await new Promise(r=>setTimeout(r,150)); /* let the new tab draw before showing it */
     uncover();
   }
 

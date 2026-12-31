@@ -74,10 +74,10 @@
     banner.className='vt-banner is-'+s;
     if(s==='open')banner.innerHTML='<b>Voting is open</b> until '+clock(T1)+' today. Tap a photograph to view it, then press Vote. One vote per person per day.';
     else if(s==='before')banner.innerHTML='<b>Voting opens</b> on '+k.day+' '+k.monL+' at '+clock(T0)+', on Spectrum Photography Day. Come back then to choose your favourite photograph.';
-    else banner.innerHTML='<b>Voting has closed.</b> Thank you to everyone who voted. The Most Popular Photograph will be announced at the ceremony.';
+    else banner.innerHTML='<b>Voting has closed.</b> Thank you to everyone who voted. <a href="#spectrum" data-scroll="res-popular">See the Most Popular Photograph</a>';
     if(grid)grid.hidden=s==='before';
   }
-  if(leadEl)leadEl.textContent=(typeof SV.intro==='string'&&SV.intro.trim())?SV.intro.trim():(list.length||'The')+' photographs were selected from the Spectrum 2026 competition. Which one is your favourite? Choose one photograph and vote for it. You can vote once per day, and the results stay hidden until voting closes.';
+  if(leadEl)leadEl.textContent=state()==='closed'?(list.length||'The')+' photographs from the Spectrum 2026 competition went to the public vote.':(typeof SV.intro==='string'&&SV.intro.trim())?SV.intro.trim():(list.length||'The')+' photographs were selected from the Spectrum 2026 competition. Which one is your favourite? Choose one photograph and vote for it. You can vote once per day, and the results stay hidden until voting closes.';
 
   if(grid)list.forEach((it,i)=>{
     const li=el('li','ph-item'),card=el('button','ph-card');card.type='button';card.setAttribute('aria-label','View '+nm(it));

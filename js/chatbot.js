@@ -223,6 +223,22 @@
     if (/whatsapp/.test(x)) return { text: 'After submitting the Join Us or Register form, use **Share PDF on WhatsApp** when the button appears. If it does not appear, use Download PDF first and share the saved PDF manually.', links: [L.join, L.register] };
     return null;
   }
+  /* everyday messages ("nice", "thank you", "bye") get a natural reply at once, with or without the AI.
+     Only a message that is nothing but small talk matches, so real questions are never caught. */
+  function smallTalk(q) {
+    const t = String(q).toLowerCase().replace(/['\u2019]/g, '').replace(/[^\p{L}\p{M}\p{N}👍❤🙏😊😍🔥👏 ]+/gu, ' ')
+      .replace(/\b(bro|machan|bot|sir|miss|so much|very much|a lot)\b/g, ' ').replace(/\s+/g, ' ').trim();
+    const is = re => new RegExp('^(?:' + re + ')$', 'u').test(t);
+    if (is('(ok |okay )?(thanks?( you)?|thank u|thanku|thx|tnx|ty|tysm)|🙏+')) return 'You’re welcome! Ask me anything else whenever you like.';
+    if (is('ස්තූතියි|ස්තුතියි|බොහොම ස්තූතියි|බොහොම ස්තුතියි|isthuthi|sthuthi')) return 'සාදරයෙන් පිළිගන්නවා! තව මොනවා හරි අවශ්‍ය නම් අහන්න.';
+    if (is('(wow |very |really |its |thats |this is )*(nice|cool|great|good|awesome|amazing|super|superb|excellent|beautiful|perfect|lovely|niceone|nice one|good job|well done|great work|nice work|wow|supiri|maru|patta|ela)( site| website| work)?|[👍❤😊😍🔥👏 ]+')) return 'Thank you, glad you like it! Would you like to see the gallery or get a photography tip?';
+    if (is('ok|okay|okey|k|kk|hmm+|alright|all right|i see|got it|fine|sure|hari|හරි')) return 'Alright. I’m here if you have another question.';
+    if (is('(ok )?(bye|bye bye|goodbye|good bye|see (you|ya)( later)?|good ?night|gn)')) return 'Goodbye, and happy shooting!';
+    if (is('(hi |hello |hey )?how (are|r) (you|u)( doing| today)?|whats up|wassup|kohomada|කොහොමද')) return 'I’m doing well, thank you! How can I help you today?';
+    if (is('(im |i am )?(sorry|sry)')) return 'No problem at all. What would you like to know?';
+    if (is('lol|haha+|hehe+')) return 'Glad that made you smile. Anything I can help with?';
+    return null;
+  }
   function answerLocal(q) {
     const nq = norm(q);
     if (!nq) return null;
@@ -452,7 +468,7 @@
     }
     const m = answerLocal(q);
     if (!m) {
-      addMsg('bot', 'I\'m not sure about that one. I can help with the club, Spectrum (dates, categories, registration), joining SSCPC, the committee, contact details, and photography tips. For anything else, the committee will be glad to help.', { links: [L.contact] });
+      addMsg('bot', 'Sorry, I didn’t quite get that. Could you say it another way? You can ask about Spectrum, joining the club, albums, the committee or photography tips.');
       setChips(DEFAULT_CHIPS); return;
     }
     if (m.type === 'direct') {
@@ -526,6 +542,12 @@
     addMsg('user', q);
     typing(true);
     try {
+      const small = smallTalk(q);
+      if (small) {
+        await new Promise(r => setTimeout(r, 300));
+        typing(false); if (stopped) return;
+        addMsg('bot', small); setChips(DEFAULT_CHIPS); await lastStream; return;
+      }
       /* things the bot does itself (PDFs, page links) are always answered locally */
       const nq = norm(q);
       const localOnly = /pdf|download|cheat sheet/.test(nq) || /^photography tips$/.test(nq);

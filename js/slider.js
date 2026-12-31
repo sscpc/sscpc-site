@@ -40,7 +40,7 @@
 
   const slides=SLIDES.map(s=>{
     const d=document.createElement('div');d.className='sl';
-    d.style.setProperty('--img',"url('"+s.image+"')");
+    d.style.setProperty('--img',"url('"+new URL(s.image,document.baseURI).href+"')"); /* absolute: a relative url here was read from css/ and 404'd */
     const pw=document.createElement('div');pw.className='pw';
     const im=new Image();im.src=s.image;im.alt=s.alt||'Spectrum announcement';
     im.onload=()=>pw.style.setProperty('--ar',im.naturalWidth/im.naturalHeight);

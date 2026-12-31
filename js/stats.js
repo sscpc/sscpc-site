@@ -10,7 +10,7 @@
   var nums=about.querySelectorAll('.ab-stat b[data-count]');
   if(!stats.length) return;
   var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var DURATION=1600, STAGGER=150, raf=null;
+  var DURATION=2800, STAGGER=200, raf=null, wait=null;
 
   /* the infinity sign can't count, so it gets its own fade/scale-in */
   stats.forEach(function(s,i){
@@ -18,10 +18,20 @@
     if(!s.querySelector('b[data-count]')) s.classList.add('st-inf');
   });
 
-  function ease(t){ return 1-Math.pow(1-t,4); }   /* ease-out: quick start, soft landing */
+  function ease(t){ return 1-Math.pow(1-t,2); }   /* ease-out: quick start, soft landing */
 
+  /* start only once the loader and page sweep are gone and the numbers are on screen */
   function play(){
     if(reduce) return;
+    clearTimeout(wait);
+    nums.forEach(function(n){ n.textContent='0'+(n.dataset.suffix||''); });
+    wait=setTimeout(function again(){
+      var c=document.documentElement.classList, t=document.getElementById('tsweep'), r=stats[0].getBoundingClientRect();
+      if(c.contains('loading')||c.contains('intro-hold')||(t&&t.classList.contains('on'))||r.top>innerHeight*.9){ wait=setTimeout(again,200); return; }
+      wait=setTimeout(run,500);
+    },200);
+  }
+  function run(){
     if(raf) cancelAnimationFrame(raf);
     stats.forEach(function(s){ s.classList.remove('st-play'); });
     void about.offsetWidth;                         /* restart the CSS animation */
@@ -40,7 +50,7 @@
     raf=requestAnimationFrame(tick);
   }
 
-  function stop(){
+  function stop(){ clearTimeout(wait);
     if(raf){ cancelAnimationFrame(raf); raf=null; }
     nums.forEach(function(n){ n.textContent=n.dataset.count+(n.dataset.suffix||''); });
   }
