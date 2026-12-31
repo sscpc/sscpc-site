@@ -51,3 +51,10 @@ FIFTH ROUND
 
 CHATBOT
  - Natural replies to thanks, praise, ok, bye and similar; clearer "didn't get that" message; better AI conversation rules.
+
+SIXTH ROUND
+ - Album colour glow; home page opens from a small frame after the loader; hero shrinks into a card on scroll.
+ - Chatbot: checked answers for winners, venue, vote, registration, fee, teacher, members (js/chatbot.js, "sureAnswer").
+
+SEVENTH ROUND
+ - Lighter loading (no endless photo shimmer, cheaper reveal); slower reveal and page transitions.
