@@ -3283,7 +3283,11 @@ const MEMBERS = [
         "photo": "images/members/minindu-gunasekara.jpg",
         "portrait": "images/members/minindu-gunasekara.png",
         "note": "Photography and media are powerful ways of telling stories and connecting people. As Media Coordinator, I hope to capture and share our Photography Club’s journey through photographs, videos, social media, and digital platforms. I want to showcase our activities along with the creativity, teamwork, and memorable moments behind them. Through effective media coverage, I hope to strengthen our digital presence.",
-        "phone": "075 531 5354"
+        "phone": "075 531 5354",
+        "social": {
+          "facebook": "https://web.facebook.com/dineth.gunasekara.2025",
+          "instagram": "https://www.instagram.com/dineth_zzz?utm_source=ig_web_button_share_sheet&dmpr=ZDNlZDc0MzIxNw=="
+        }
       },
       {
         "name": "Sanula Abeydeera",
@@ -3291,7 +3295,10 @@ const MEMBERS = [
         "grade": "Grade 12",
         "photo": "images/members/sanula-abeydeera.jpg",
         "note": "Every successful event begins with an idea, but turning it into reality requires teamwork, preparation, and dedication. As Chief Organizer, I hope to transform creative ideas into well-planned activities and memorable experiences. From photography projects and competitions to workshops and special events, I look forward to working with the committee and members to encourage participation and creativity.",
-        "phone": "077 715 4274"
+        "phone": "077 715 4274",
+        "social": {
+          "instagram": "https://www.instagram.com/sanula.aa?utm_source=ig_web_button_share_sheet&hvrq=ZDNlZDc0MzIxNw=="
+        }
       },
       {
         "name": "Sithum Hansana",
@@ -3299,7 +3306,11 @@ const MEMBERS = [
         "photo": "images/members/sithum-hansana-my5objns.jpg",
         "grade": "12",
         "phone": "076 629 7026",
-        "note": "\"Being part of the Photography Club is an opportunity to learn, share ideas, and contribute to something meaningful. As a Committee Member, I hope to support our activities, encourage fellow members, and help create an environment where everyone feels inspired to explore their creativity. Through teamwork, dedication, and shared experiences, we can make every moment and every project worthwhile.\""
+        "note": "\"Being part of the Photography Club is an opportunity to learn, share ideas, and contribute to something meaningful. As a Committee Member, I hope to support our activities, encourage fellow members, and help create an environment where everyone feels inspired to explore their creativity. Through teamwork, dedication, and shared experiences, we can make every moment and every project worthwhile.\"",
+        "social": {
+          "facebook": "https://web.facebook.com/profile.php?id=61595640975731",
+          "instagram": "https://www.instagram.com/itzz_sithu_1119/?utm_source=ig_web_button_share_sheet"
+        }
       }
     ]
   }
