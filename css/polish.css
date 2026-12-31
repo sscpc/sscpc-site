@@ -135,8 +135,7 @@ input,select,textarea{font-size:16px!important}
 #gallery{background-image:radial-gradient(120% 420px at 50% 0,rgba(var(--mood,30,110,200),var(--mood-a,0)),transparent 70%);background-repeat:no-repeat}
 #gallery[style*="--mood"]{--mood-a:.38}
 
-/* expanding reveal + shrinking hero (with js/polish.js) */
-.intro__pin{transform-origin:50% 100%}
+/* expanding reveal (with js/polish.js) */
 @media(prefers-reduced-motion:no-preference){
   #loader.done{transform:none;opacity:0;transition:opacity .25s linear}
   .reveal-frame{position:fixed;inset:0;z-index:99998;pointer-events:none;overflow:hidden}
@@ -148,4 +147,6 @@ input,select,textarea{font-size:16px!important}
   .reveal-frame.grow i:nth-child(1){transform:translateY(-101%)}.reveal-frame.grow i:nth-child(2){transform:translateY(101%)}
   .reveal-frame.grow i:nth-child(3){transform:translateX(-101%)}.reveal-frame.grow i:nth-child(4){transform:translateX(101%)}
 }
-#intro.scroll-hero{background:linear-gradient(#2b5f9e,#12345c)}
+
+/* the motto arrives while the home page is still opening */
+html:root{--intro-ui-delay:.9s}
