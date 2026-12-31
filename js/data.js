@@ -3206,7 +3206,11 @@ const MEMBERS = [
         "grade": "Grade 12",
         "photo": "images/members/sasidu-shanelka.jpg",
         "portrait": "images/members/sasidu-shanelka.png",
-        "note": "Photography is more than capturing an image; it is about observing the world, finding meaning in ordinary moments, and telling stories through a unique perspective. As President, I hope to encourage every member to explore, learn, experiment, and express creativity. Together, we can grow through photography, videography, workshops, competitions, and meaningful activities."
+        "note": "Photography is more than capturing an image; it is about observing the world, finding meaning in ordinary moments, and telling stories through a unique perspective. As President, I hope to encourage every member to explore, learn, experiment, and express creativity. Together, we can grow through photography, videography, workshops, competitions, and meaningful activities.",
+        "social": {
+          "facebook": "https://www.facebook.com/share/1JNM16yZRu/",
+          "instagram": "https://www.instagram.com/sasidu_uuu?avpt=MWV6M2ZhdW9idG03aQ=="
+        }
       },
       {
         "name": "Chethiya Sulakshana",
