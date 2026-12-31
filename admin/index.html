@@ -376,6 +376,7 @@ a.tbtn{text-decoration:none;display:inline-block}
 
 <dialog id="dlg"></dialog>
 <dialog id="cdlg"></dialog>
+<script src="confirm.js"></script>
 <script>
 const $=s=>document.querySelector(s),h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.innerHTML=x;return e};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -428,7 +429,7 @@ function list(a,label,sec){
   const draw=()=>{box.innerHTML='';
     a.forEach((it,i)=>{const d=h('details','it'),s=h('summary');s.draggable=true;s.title='Drag to reorder';s.append(h('span',0,'⠿ '+esc(lab(it)||'#'+(i+1))));
       [['↑',-1],['↓',1],['✕',0]].forEach(([t,dx])=>{const b=h('button','mini',t);b.type='button';b.onclick=e=>{e.preventDefault();
-        if(!dx){if(!confirm('Remove this item?'))return;a.splice(i,1)}else{const j=i+dx;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]]}dirty();draw()};s.append(b)});
+        if(!dx){ask('Remove this item?','It leaves the site when you next publish.','Remove item').then(ok=>{if(ok){a.splice(i,1);dirty();draw()}});return}else{const j=i+dx;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]]}dirty();draw()};s.append(b)});
       s.ondragstart=e=>{dr=i;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','x')};
       d.ondragover=e=>{if(dr>-1)e.preventDefault()};d.ondrop=e=>{e.preventDefault();e.stopPropagation();if(dr<0||dr===i)return;const[x]=a.splice(dr,1);a.splice(i,0,x);dr=-1;dirty();draw()};
       const bd=h('div','bd');Object.keys(it).forEach(k=>bd.append(ed(it,k,k,sec)));d.append(s,bd);box.append(d)});
@@ -519,7 +520,7 @@ function albums(){
   const box=h('div');box.style.marginTop='1rem';const draw=()=>{box.innerHTML='';D.ALBUMS.forEach((a,i)=>{const d=h('details','it'),s=h('summary');
     s.append(Object.assign(h('img'),{src:'../'+(a.cover||a.photos[0]||''),alt:'',style:'width:2.4rem;height:3rem;object-fit:cover'}),h('span',0,esc(a.name)+' <small style="color:var(--muted)">· '+a.photos.length+' photos</small>'));
     [['↑',-1],['↓',1],['✕',0]].forEach(([t,dx])=>{const b=h('button','mini',t);b.type='button';b.onclick=e=>{e.preventDefault();
-      if(!dx){if(!confirm('Remove "'+a.name+'" from the gallery? Its photo files stay in the repo.'))return;D.ALBUMS.splice(i,1)}else{const j=i+dx;if(j<0||j>=D.ALBUMS.length)return;[D.ALBUMS[i],D.ALBUMS[j]]=[D.ALBUMS[j],D.ALBUMS[i]]}dirty();draw()};s.append(b)});
+      if(!dx){ask('Remove "'+a.name+'"?','It leaves the gallery. Its photo files stay in the repo.','Remove album').then(ok=>{if(ok){D.ALBUMS.splice(i,1);dirty();draw()}});return}else{const j=i+dx;if(j<0||j>=D.ALBUMS.length)return;[D.ALBUMS[i],D.ALBUMS[j]]=[D.ALBUMS[j],D.ALBUMS[i]]}dirty();draw()};s.append(b)});
     d.append(s);d.querySelector('summary').style.cursor='default';box.append(d)})};draw();w.append(box);return w}
 function selDone(){
   const w=h('div');
@@ -668,7 +669,7 @@ function publish(){
   if(errs.length){const e=h('div','box err');e.append(h('b',0,'Fix these first:'));errs.forEach(x=>e.append(h('div',0,esc(x))));w.append(e)}
   const r=h('pre','box');r.textContent=(L.length||ni?L.slice(0,80).join('\n')+(L.length>80?'\n… and '+(L.length-80)+' more':'')+(ni?'\n+ '+ni+' new image'+(ni>1?'s':'')+' to upload':''):'No changes.');w.append(r);
   const bar=h('div','bar');
-  bar.append(btn('Discard all changes',()=>{if(!(ch.length||ni)||!confirm('Throw away all unpublished changes?'))return;D=JSON.parse(JSON.stringify(Object.fromEntries(KEYS.map(k=>[k,JSON.parse(B[k])]))));for(const p in ST)delete ST[p];hist=[JSON.stringify(D)];hi=0;dirty();show('publish')},'ghost'),
+  bar.append(btn('Discard all changes',async()=>{if(!(ch.length||ni)||!await ask('Discard all changes?','Every unpublished change will be lost.','Discard changes',true))return;D=JSON.parse(JSON.stringify(Object.fromEntries(KEYS.map(k=>[k,JSON.parse(B[k])]))));for(const p in ST)delete ST[p];hist=[JSON.stringify(D)];hi=0;dirty();show('publish')},'ghost'),
     btn('Download data.js',()=>save('data.js',ser({...D,MEMBERS:shown(D.MEMBERS)}),'text/javascript'),'ghost'));
   const f={};const g=h('div','bd');[['repo','GitHub repository (owner/name)'],['branch','Branch'],['token','Fine-grained access token (Contents: read and write, this repo only)']].forEach(([k,l])=>{const i=h('input','in');if(k==='token')i.type='password';i.value=GH[k]||(k==='branch'?'main':'');f[k]=i;g.append(field(l,i))});
   const pb=btn('Publish to GitHub',async()=>{GH={repo:normRepo(f.repo.value),branch:f.branch.value.trim()||'main',token:f.token.value.trim()};localStorage.gh=JSON.stringify(GH);
@@ -730,7 +731,7 @@ function members(){
   w.append(h('p','note','Changes are saved as a draft. Press <b>Publish</b> to put them on the website.'));
   const done=()=>{dirty();show('members')},move=(a,i,by)=>{const j=i+by;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];done()};
   const mini=(t,label,fn)=>{const b=h('button','mini',t);b.type='button';b.title=label;b.setAttribute('aria-label',label);b.onclick=fn;return b};
-  const remove=(a,i,msg)=>{if(canEdit()&&confirm(msg)){a.splice(i,1);done()}};
+  const remove=async(a,i,msg)=>{if(canEdit()&&await ask('Remove profile?',msg,'Remove profile')){a.splice(i,1);done()}};
   if(!hiddenOK)w.append(h('p','note mm-err','Unpublished profiles could not be loaded, so unpublishing is unavailable. Reload after the updated /api files are deployed.'));
   const txt=h('details','it'),tb=h('div','bd');txt.append(h('summary',0,'Section text and labels'),tb);
   Object.keys(CT_DEF).forEach(k=>{const i=h(k==='lead'?'textarea':'input','in');i.value=D.COMMITTEE_TEXT[k]??'';i.oninput=()=>{D.COMMITTEE_TEXT[k]=i.value;dirty()};tb.append(field(nice(k),i))});w.append(txt);
