@@ -3219,7 +3219,11 @@ const MEMBERS = [
         "grade": "Grade 12",
         "photo": "images/members/chethiya-sulakshana.jpg",
         "portrait": "images/members/chethiya-sulakshana.png",
-        "note": "Behind every successful club is a team that communicates, plans, and works together. As Secretary, I hope to support our activities while keeping members connected and informed. I want to create an organized environment where everyone can participate and share ideas. Together, we can make this a productive, creative, and memorable year."
+        "note": "Behind every successful club is a team that communicates, plans, and works together. As Secretary, I hope to support our activities while keeping members connected and informed. I want to create an organized environment where everyone can participate and share ideas. Together, we can make this a productive, creative, and memorable year.",
+        "social": {
+          "instagram": "https://www.instagram.com/zsu1ah?utm_source=ig_web_button_share_sheet&bqrl=ZDNlZDc0MzIxNw==",
+          "facebook": "https://web.facebook.com/profile.php?id=61595807651417"
+        }
       },
       {
         "name": "Nadeesha Ambakotuwa",
@@ -3228,7 +3232,11 @@ const MEMBERS = [
         "grade": "Grade 12",
         "photo": "images/members/nadeesha-ambakotuwa.jpg",
         "portrait": "images/members/nadeesha-ambakotuwa.png",
-        "note": "Every successful project requires creativity, planning, and responsible management of resources. As Treasurer, my responsibility is to ensure that our club’s financial resources are handled carefully and used effectively. I hope to support activities that provide valuable experiences while maintaining transparency and responsibility. With proper planning and teamwork, we can turn creative ideas into meaningful experiences."
+        "note": "Every successful project requires creativity, planning, and responsible management of resources. As Treasurer, my responsibility is to ensure that our club’s financial resources are handled carefully and used effectively. I hope to support activities that provide valuable experiences while maintaining transparency and responsibility. With proper planning and teamwork, we can turn creative ideas into meaningful experiences.",
+        "social": {
+          "facebook": "https://web.facebook.com/nadeesha.ambakotuwa",
+          "instagram": "https://www.instagram.com/itzz_me_nadeesha?utm_source=ig_web_button_share_sheet&gwpx=ZDNlZDc0MzIxNw=="
+        }
       },
       {
         "name": "Kushan Dananjaya",
@@ -3237,7 +3245,11 @@ const MEMBERS = [
         "photo": "images/members/kushan-dananjaya.jpg",
         "portrait": "images/members/kushan-dananjaya.png",
         "note": "Photography allows us to see the world from different perspectives, and every photographer brings something unique. As Vice President, I hope to support members in discovering their creative styles while encouraging them to learn from one another. Through practical experiences, creative challenges, and club activities, I hope we can build a friendly community where everyone can experiment and grow.",
-        "phone": "72 528 1395"
+        "phone": "72 528 1395",
+        "social": {
+          "facebook": "https://web.facebook.com/profile.php?id=61578093219726",
+          "instagram": "https://www.instagram.com/itz_me.dana?utm_source=ig_web_button_share_sheet&jplx=ZDNlZDc0MzIxNw=="
+        }
       },
       {
         "name": "Ravindu Wijesundara",
@@ -3245,7 +3257,11 @@ const MEMBERS = [
         "grade": "Grade 12",
         "photo": "images/members/ravindu-wijesundara.jpg",
         "note": "Being part of a photography club is about more than taking photographs; it is about learning, teamwork, sharing experiences, and creating memories. As Assistant Secretary, I hope to support the committee in organizing activities and maintaining communication among members. I look forward to contributing to workshops, competitions, projects, and initiatives that help everyone develop their skills.",
-        "phone": "0703966930"
+        "phone": "0703966930",
+        "social": {
+          "facebook": "https://web.facebook.com/profile.php?id=61565849554947",
+          "instagram": "https://www.instagram.com/wije.rvg/"
+        }
       },
       {
         "name": "Navod Niroshana",
@@ -3254,7 +3270,11 @@ const MEMBERS = [
         "photo": "images/members/navod-niroshana.jpg",
         "portrait": "images/members/navod-niroshana.png",
         "note": "A photograph can capture a moment, but a collection can tell an entire story. As Editor, I hope to document and showcase the creativity, achievements, activities, and memorable moments of our Photography Club. Through photographs, written content, and creative presentations, I want to preserve our journey throughout the year. Every member has a unique perspective worth sharing.",
-        "phone": "075 086 1917"
+        "phone": "075 086 1917",
+        "social": {
+          "facebook": "https://web.facebook.com/navooood",
+          "instagram": "https://www.instagram.com/navooood/?utm_source=ig_web_button_share_sheet"
+        }
       },
       {
         "name": "Minindu Gunasekara",
