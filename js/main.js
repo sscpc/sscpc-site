@@ -57,7 +57,7 @@ tick();setInterval(tick,1000);
   const cs=getComputedStyle(loader);
   const GAP=parseFloat(cs.getPropertyValue('--ld-gap'))||42;
   const RADIUS=parseFloat(cs.getPropertyValue('--ld-radius'))||52;
-  const TOTAL_STEPS=3,STEP_TIME=700;
+  const TOTAL_STEPS=3,STEP_TIME=1100;
 
   let order=[maroon,ivory,navy]; /* order[i] = dot currently in slot i (0=left/first, 2=right/last) */
 

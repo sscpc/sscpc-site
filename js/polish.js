@@ -81,17 +81,3 @@
   }).observe(l,{attributes:true,attributeFilter:['class']});
 })();
 
-/* Shrinking hero: when the intro story ends and you keep scrolling, the whole screen shrinks into a rounded card. */
-(function(){
-  const sec=document.getElementById('intro'),pin=sec&&sec.querySelector('.intro__pin');
-  if(!pin||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  let q=false;
-  function draw(){
-    q=false;
-    const p=Math.min(1,Math.max(0,(innerHeight-sec.getBoundingClientRect().bottom)/(innerHeight*.6)));
-    pin.style.clipPath=p?'inset(0 '+p*4+'% 0 '+p*4+'% round '+p*48+'px)':'';
-    pin.style.scale=p?String(1-p*.16):'';
-  }
-  addEventListener('scroll',()=>{if(!q){q=true;requestAnimationFrame(draw)}},{passive:true});
-  addEventListener('resize',draw);
-})();
