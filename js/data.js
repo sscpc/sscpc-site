@@ -4070,7 +4070,7 @@ const SITE = {
   },
   "notice": {
     "show": true,
-    "text": "Wishing you a New Year filled with creativity, inspiration, and countless moments worth capturing. Happy New Year 2027! 📸✨",
+    "text": "Wishing you a New Year filled with creativity, inspiration and countless moments worth capturing. Happy New Year 2027! 📸✨",
     "hideAfter": "2026-11-21T23:59:59+05:30",
     "linkLabel": "",
     "linkUrl": ""
