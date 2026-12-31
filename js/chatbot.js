@@ -231,12 +231,26 @@
     const is = re => new RegExp('^(?:' + re + ')$', 'u').test(t);
     if (is('(ok |okay )?(thanks?( you)?|thank u|thanku|thx|tnx|ty|tysm)|🙏+')) return 'You’re welcome! Ask me anything else whenever you like.';
     if (is('ස්තූතියි|ස්තුතියි|බොහොම ස්තූතියි|බොහොම ස්තුතියි|isthuthi|sthuthi')) return 'සාදරයෙන් පිළිගන්නවා! තව මොනවා හරි අවශ්‍ය නම් අහන්න.';
-    if (is('(wow |very |really |its |thats |this is )*(nice|cool|great|good|awesome|amazing|super|superb|excellent|beautiful|perfect|lovely|niceone|nice one|good job|well done|great work|nice work|wow|supiri|maru|patta|ela)( site| website| work)?|[👍❤😊😍🔥👏 ]+')) return 'Thank you, glad you like it! Would you like to see the gallery or get a photography tip?';
+    if (is('(wow |very |really |its |thats |this is )*(nice|cool|great|good|awesome|amazing|super|superb|excellent|beautiful|perfect|lovely|niceone|nice one|nice photos?|great photos?|beautiful photos?|good job|well done|great work|nice work|wow|supiri|maru|patta|ela)( site| website| work)?|[👍❤😊😍🔥👏 ]+')) return 'Thank you, glad you like it! Would you like to see the gallery or get a photography tip?';
     if (is('ok|okay|okey|k|kk|hmm+|alright|all right|i see|got it|fine|sure|hari|හරි')) return 'Alright. I’m here if you have another question.';
     if (is('(ok )?(bye|bye bye|goodbye|good bye|see (you|ya)( later)?|good ?night|gn)')) return 'Goodbye, and happy shooting!';
     if (is('(hi |hello |hey )?how (are|r) (you|u)( doing| today)?|whats up|wassup|kohomada|කොහොමද')) return 'I’m doing well, thank you! How can I help you today?';
     if (is('(im |i am )?(sorry|sry)')) return 'No problem at all. What would you like to know?';
     if (is('lol|haha+|hehe+')) return 'Glad that made you smile. Anything I can help with?';
+    return null;
+  }
+  /* checked answers for questions the keyword matcher got wrong; facts copied from the site's own pages (update yearly) */
+  function sureAnswer(q) {
+    const t = q.toLowerCase();
+    if (/\b(who|winners?)\b/.test(t) && /most popular|popular photo/.test(t)) return 'The Most Popular Photograph of Spectrum 2026 was “The Framed Education” by Sandithi Kariyawasam of Mahamaya Girls’ College, chosen by public vote.';
+    if (/(who (won|are the winners)|spectrum winners|^winners)/.test(t) && !/merit|nature|wildlife|mobile|colou?r|mono/.test(t)) return 'Spectrum 2026 first places:\n- Nature & Wildlife: Chamathki Fernando, Mahamaya Girls’ College\n- Mobile: Bihandu Kalidasa, Ananda College\n- Colour: Jithuli Yesanga, St Paul’s College\n- Monochrome: Prabhavee Mohottige, Kalutara Balika Vidyalaya\nSee the Spectrum page for all places and merit awards.';
+    if (/where/.test(t) && /spectrum|exhibition|photography day/.test(t)) return 'Spectrum 2026 was held on 13 November 2026 at Cingolani Memorial Hall, St. Sylvester’s College, Kandy.';
+    if (/\bvot(e|ing)\b/.test(t) && !/who won|result/.test(t)) return 'Voting for the Spectrum 2026 Most Popular Photograph has closed. You can see the winning photo on the Spectrum page.';
+    if (/regist/.test(t) && !/join|member|club/.test(t)) return 'Registration for Spectrum 2026 is closed, as the event was held on 13 November 2026. To join the club itself, use the Join Us page.';
+    if (/(found|establish|start|since when|how old)/.test(t) && /club|sscpc/.test(t)) return 'The website says “Since 1945” and counts 81 years. For the exact founding history of the Photography Club, please ask the committee.';
+    if (/how many members|number of members/.test(t)) return 'The club has more than 50 members.';
+    if (/teacher.?in.?charge|\bmic\b|master.?in.?charge/.test(t)) return 'The website doesn’t name the teacher in charge. You can ask the club through the Contact page.';
+    if (/(fee|price|cost|how much|free)/.test(t) && /join|member/.test(t)) return 'The website doesn’t list a membership fee. Please ask the committee before applying; the application itself is on the Join Us page.';
     return null;
   }
   function answerLocal(q) {
@@ -542,7 +556,7 @@
     addMsg('user', q);
     typing(true);
     try {
-      const small = smallTalk(q);
+      const small = smallTalk(q) || sureAnswer(q);
       if (small) {
         await new Promise(r => setTimeout(r, 300));
         typing(false); if (stopped) return;

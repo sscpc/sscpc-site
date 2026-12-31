@@ -66,7 +66,7 @@
       setTimeout(end,ms+150);            /* safety net if the browser pauses animation frames */
     });
   }
-  const MS=560;            /* slower sweep so the change can be followed */
+  const MS=850;            /* slower sweep so the change can be followed */
 
   /* change the hash while the screen is covered and wait until the router has swapped the tab */
   function swapTo(id){
