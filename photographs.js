@@ -4,7 +4,9 @@
    - Photos come from SPECTRUM_PHOTOS in js/data.js (edited in Admin > Votes), shown in a new random order each visit.
    - Preview any state without waiting: add ?preview=before, ?preview=open or ?preview=closed to the address (display only). */
 (function(){
-  const VOTE_OPENS='2026-11-13T09:00:00+05:30',VOTE_CLOSES='2026-11-13T17:00:00+05:30';
+  const SV=(typeof SITE!=='undefined'&&SITE&&SITE.vote)||{};/* times + texts are edited in Admin > Site */
+  const okT=v=>typeof v==='string'&&!isNaN(Date.parse(v));
+  const VOTE_OPENS=okT(SV.opens)?SV.opens:'2026-11-13T09:00:00+05:30',VOTE_CLOSES=okT(SV.closes)?SV.closes:'2026-11-13T17:00:00+05:30';
   const T0=Date.parse(VOTE_OPENS),T1=Date.parse(VOTE_CLOSES);
   const KEY='sscpc-photo-vote-day';
   const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -18,11 +20,11 @@
 
   /* ---------- floating vote button ---------- */
   const fab=document.getElementById('vote-fab');
-  const ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M12 16.2s-3.8-2.3-3.8-5a2.1 2.1 0 0 1 3.8-1.2 2.1 2.1 0 0 1 3.8 1.2c0 2.7-3.8 5-3.8 5z"/></svg>';
+  const ICON='<img class="vf-img" src="icons/vote-icon.webp" alt="" width="28" height="28" decoding="async" draggable="false">';
   let fabState='';
   function paintFab(s){
     if(!fab)return;
-    if(s==='closed'){fab.hidden=true;fabState=s;return}
+    if(s==='closed'||SV.showButton===false){fab.hidden=true;fabState=s;return}
     fab.hidden=false;
     if(fabState!==s){
       const k=lk(T0);
@@ -49,6 +51,7 @@
   const nm=it=>it.p.title||('Photo '+pad(it.n));
   const who=it=>[it.p.photographer,it.p.school].filter(Boolean).join(' \u2022 ')||nm(it);
   const endpoint=()=>{try{return typeof FORMS_ENDPOINT==='string'?FORMS_ENDPOINT:''}catch(e){return ''}};
+  const deviceId=()=>{try{let id=localStorage.getItem('sscpc_vote_dev');if(!id||id.length<16){const a=new Uint8Array(12);(window.crypto||window.msCrypto).getRandomValues(a);id=Array.from(a,b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('sscpc_vote_dev',id)}return id}catch(e){return Array.from({length:24},()=>Math.floor(Math.random()*16).toString(16)).join('')}};
   let mine=null; /* {day, photo} when this browser has already voted today */
   const readMine=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'null');mine=v&&v.day===today()?v:null}catch(e){mine=mine&&mine.day===today()?mine:null}};
   const writeMine=v=>{mine=v;try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}};
@@ -71,10 +74,10 @@
     banner.className='vt-banner is-'+s;
     if(s==='open')banner.innerHTML='<b>Voting is open</b> until '+clock(T1)+' today. Tap a photograph to view it, then press Vote. One vote per person per day.';
     else if(s==='before')banner.innerHTML='<b>Voting opens</b> on '+k.day+' '+k.monL+' at '+clock(T0)+', on Spectrum Photography Day. Come back then to choose your favourite photograph.';
-    else banner.innerHTML='<b>Voting has closed.</b> Thank you to everyone who voted. The Most Popular Photograph will be announced at the ceremony.';
+    else banner.innerHTML='<b>Voting has closed.</b> Thank you to everyone who voted. <a href="#spectrum" data-scroll="res-popular">See the Most Popular Photograph</a>';
     if(grid)grid.hidden=s==='before';
   }
-  if(leadEl)leadEl.textContent=(list.length||'The')+' photographs were selected from the Spectrum 2026 competition. Which one is your favourite? Choose one photograph and vote for it. You can vote once per day, and the results stay hidden until voting closes.';
+  if(leadEl)leadEl.textContent=state()==='closed'?(list.length||'The')+' photographs from the Spectrum 2026 competition went to the public vote.':(typeof SV.intro==='string'&&SV.intro.trim())?SV.intro.trim():(list.length||'The')+' photographs were selected from the Spectrum 2026 competition. Which one is your favourite? Choose one photograph and vote for it. You can vote once per day, and the results stay hidden until voting closes.';
 
   if(grid)list.forEach((it,i)=>{
     const li=el('li','ph-item'),card=el('button','ph-card');card.type='button';card.setAttribute('aria-label','View '+nm(it));
@@ -118,9 +121,19 @@
     const finish=()=>{writeMine({day:today(),photo:it.p.photo});sending=false;paintButtons(state());if(cur===it)note()};
     if(!u){finish();return}
     sending=true;ok.disabled=true;ok.textContent='Sending\u2026';
-    let p;
-    try{p=fetch(u,{method:'POST',mode:'no-cors',keepalive:true,body:new URLSearchParams({form:'photo-vote',photo:it.p.photo,title:it.p.title||'',photographer:it.p.photographer||'',delta:'1',day:today()})})}catch(e){p=Promise.reject(e)}
-    p.then(finish,()=>{sending=false;if(cur===it){ok.disabled=false;ok.textContent='Confirm my vote';msg.textContent='We could not send your vote. Please check your connection and try again.'}});
+    const body=()=>new URLSearchParams({form:'photo-vote',photo:it.p.photo,title:it.p.title||'',photographer:it.p.photographer||'',device:deviceId()});
+    const fail=m=>{sending=false;if(cur===it){ok.disabled=false;ok.textContent='Confirm my vote';msg.textContent=m}};
+    /* Read the server's reply so a rejected vote is never shown as counted. If the reply cannot be read, resend once without reading it (safe: one vote per device per day on the server). */
+    fetch(u,{method:'POST',body:body()}).then(r=>r.text()).then(t=>{
+      let j;try{j=JSON.parse(t)}catch(e){j=null}
+      if(j&&(j.ok||j.error==='already'))return finish();
+      if(j&&j.error==='not_open')return fail('Voting has not opened yet.');
+      if(j&&j.error==='closed')return fail('Voting has closed.');
+      if(j&&j.error==='invalid')return fail('This vote could not be recognised. Please reload the page and try again.');
+      fail('Your vote could not be saved. Please try again.');
+    }).catch(()=>{
+      fetch(u,{method:'POST',mode:'no-cors',keepalive:true,body:body()}).then(finish,()=>fail('We could not send your vote. Please check your connection and try again.'));
+    });
   }
   xb.onclick=closeBox;cl.onclick=closeBox;ok.onclick=confirm;
   box.addEventListener('click',e=>{if(e.target===box)closeBox()});

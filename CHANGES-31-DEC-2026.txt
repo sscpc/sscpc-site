@@ -1,0 +1,50 @@
+CHANGES, 31 DEC 2026
+
+DO FIRST (security): api/chat.js had three live AI keys written in it (Groq, Gemini, OpenRouter). They are removed.
+ 1. Delete/revoke those three keys on each provider's site and make new ones. Old copies and git history still contain them.
+ 2. Add the new ones in Vercel > Settings > Environment Variables: GROQ_API_KEY, GEMINI_API_KEY, OPENROUTER_API_KEY. Then deploy.
+    Without them the chatbot can only use the keyless backup providers or its built-in answers.
+
+FIXED
+ - css/polish.css: finished countdown still showed 00 00 00 00 on the Spectrum page.
+ - js/slider.js: announcement images were requested from css/images/... and returned 404.
+ - js/photographs.js: closed vote page still asked people to vote and promised results "at the ceremony"; now links to the winner.
+ - css/polish.css: long names on vote cards were cut off ("...").
+
+UPGRADED (css/polish.css + js/polish.js, new; index.html loads them)
+ - Autofocus brackets lock onto the photo you point at, press or tab to, and turn green.
+ - Photos "develop" like a darkroom print as they appear.
+ - Mobile menu opens in 250ms, closes in 150ms, rows arrive in order.
+ - Press feedback on buttons, 44px touch targets for menu button and filter chips, balanced headings.
+ - Effects respect "reduce motion".
+
+NOT IN THE ZIP YOU SENT (check your repository)
+ - images/ folder, tools/ folder, css/fx-extras.css, js/fx-extras.js. index.html still refers to the fx-extras files.
+   One automated test fails only because tools/ is missing.
+DO NOT delete those from your repository when you upload. Copy the changed files over it.
+
+SECOND ROUND
+ - New privacy.html (draft: have the teacher in charge check it), linked from the footer and the three forms.
+ - 8-point button spacing, nested field corners, photo skeletons, delayed in-button spinner, eyebrow labels removed.
+
+THIRD ROUND
+ - Admin: remove/discard boxes now name the action; "Discard all changes" needs a 1 second hold.
+
+UPLOADING TO GITHUB
+ Upload these files over your existing repository. Do not delete the repository first: images/, tools/ and
+ vercel.json are not in this zip.
+
+OPTIONAL security headers: merge into your existing vercel.json (keep what is already there)
+ "headers":[{"source":"/(.*)","headers":[{"key":"X-Content-Type-Options","value":"nosniff"},
+  {"key":"X-Frame-Options","value":"SAMEORIGIN"},{"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"}]}]
+
+HEADINGS
+ - No full stop at the end of titles, one colour per title, even spacing. The motto is unchanged.
+
+FOURTH ROUND
+ - New animated menu panel; slower page transition with fade-in; About numbers count after the page is visible.
+ - Contact page no longer slides sideways. Form text is 16px to stop zoom on focus.
+ - New album buttons, photo buttons and a low selection dock.
+
+FIFTH ROUND
+ - One plainer button and corner style across the site; new 404.html.

@@ -100,11 +100,11 @@
     { id: 'greet', k: ['hello there'], a: () => 'Hi! I\'m the SSCPC assistant. Ask me about the club, Spectrum, joining, events, or photography tips.', chips: ['When is Spectrum?', 'How do I join?', 'Photography tips'] },
     { id: 'thanks', k: ['thanks', 'thank you', 'thx', 'awesome'], a: () => 'You\'re welcome! Anything else I can help with?', chips: ['Photography tips', 'Contact the club'] },
     { id: 'who', k: ['who are you', 'what are you', 'your name', 'are you ai', 'are you a bot', 'bot', 'assistant'], a: () => 'I\'m the SSCPC assistant, a helper for the St. Sylvester\'s College Photography Club website. I can answer questions about the club and Spectrum, point you to the right page, and share photography tips. For anything I can\'t answer, the club committee is happy to help.', links: [L.contact] },
-    { id: 'about', k: ['about the club', 'about us', 'about sscpc', 'what is sscpc', 'sscpc', 'the club', 'photography club', 'who is sscpc', 'what do you do', 'how many members', 'members of the club'], a: () => 'The St. Sylvester\'s College Photography Club (SSCPC) in Kandy brings together students who capture moments, explore creativity and turn experiences into visual stories. The club has 50+ members and covers school life, live sports and cultural events, with workshops, competitions, exhibitions and creative projects for photography and videography. Beginners and experienced members are both welcome.', links: [L.about, L.gallery] },
+    { id: 'about', k: ['about the club', 'about us', 'about sscpc', 'what is sscpc', 'sscpc', 'the club', 'photography club', 'who is sscpc', 'what do you do', 'how many members', 'members of the club'], a: () => 'The St. Sylvester\'s College Photography Club (SSCPC) in Kandy brings together students who capture moments, explore creativity and turn experiences into visual stories. The club has 50+ members and covers college life, live sports and cultural events, with workshops, competitions, exhibitions and creative projects for photography and videography. Beginners and experienced members are both welcome.', links: [L.about, L.gallery] },
     { id: 'spectrum', k: ['spectrum', 'what is spectrum', 'spectrum 2026', 'exhibition', 'photography day'], a: () => 'Spectrum is the club\'s flagship event. It starts with an island-wide online photography competition, and the winning and selected photographs are then shown at a photography exhibition on the main Photography Day. The day also has talks by two professional photographers (the Chief Guest and Guest of Honour) and a certificate award ceremony for the winners. A new SCOPE award (Spectrum\'s Champion of Photography Excellence) also honours the best photographer of the competition.', links: [L.whatis, L.register] },
     { id: 'when', k: ['when is spectrum', 'spectrum date', 'date', 'when', 'what time', 'time', 'venue', 'where is spectrum', 'where', 'hall', 'cingolani', 'countdown', 'how many days', 'schedule'], a: () => { const e = EV().find(x => /spectrum/i.test(x.name)) || {}; return 'Spectrum 2026 is on ' + (e.date || 'Friday, 13 November 2026') + ', from ' + (e.time || '9:00 a.m. onwards') + ', at ' + (e.venue || 'Cingolani Memorial Hall') + ', St. Sylvester\'s College, Kandy. ' + spectrumCountdownLine(); }, links: [L.register, L.maps] },
     { id: 'mobilecat', k: ['phone photos win', 'can phone', 'phone win', 'mobile category', 'phone category', 'can i use my phone', 'use a phone'], a: () => 'Yes! Spectrum has a Mobile category, so photos taken on a phone are welcome and can win. The competition also has Colour, Monochrome, Nature and Wildlife categories. Great light and a clear subject matter more than the camera.', links: [L.whatis], chips: ['Phone photography tips', 'Competition tips'] },
-    { id: 'scope', k: ['scope', 'scope award', 'champion of photography excellence', 'all round photographer', 'all-round photographer', 'best photographer', 'trophy', 'special award'], a: () => 'SCOPE stands for Spectrum\'s Champion of Photography Excellence. It is a new award at Spectrum 2026 given to the best photographer of the whole competition, recognising outstanding overall performance rather than a single photograph. The winner receives a specially designed SCOPE trophy, and only one trophy is awarded.', links: [L.spectrum, L.whatis] },
+    { id: 'scope', k: ['scope', 'scope award', 'champion of photography excellence', 'all round photographer', 'all-round photographer', 'best photographer', 'trophy', 'special award'], a: () => 'SCOPE stands for Spectrum\'s Champion of Photography Excellence. It is a new award at Spectrum 2026 for the photographer who does best across the whole competition, not just with one photograph. It runs on points: 1st, 2nd and 3rd place earn 10 points, a merit award 7, exhibition selection 5 and the People\'s vote 3. Whoever has the most points becomes the SCOPE \'26 Champion and receives the SCOPE trophy (only one is awarded). The nominees will be revealed soon.', links: [L.spectrum, L.whatis] },
     { id: 'vote', k: ['vote', 'voting', 'most popular', 'most popular photograph', 'popular photo', 'people choice', 'favourite photo', 'favorite photo'], a: () => 'Spectrum has a Most Popular Photograph vote. 48 photographs selected from the competition are shown on the Spectrum tab, and visitors vote for their favourite during the event on Photography Day (13 November 2026). You can vote once per person per day, and the vote counts stay hidden until voting closes.', links: [L.spectrum] },
     { id: 'comp', k: ['competition', 'categories', 'category', 'submit', 'submission', 'deadline', 'entry', 'entries', 'enter', 'participate', 'how many photos', 'google form', 'prizes', 'winners', 'awards', 'merit'], a: () => 'The Spectrum Online Photography Competition is open to students from schools across Sri Lanka. There are five categories: Colour, Monochrome, Nature, Wildlife and Mobile. Each participant could submit up to three photographs per category, through a Google Form. Eight winners are chosen (1st, 2nd, 3rd and five merit awards), and their photos are displayed at the exhibition and recognised at the certificate ceremony. ' + (compOpen() ? 'Submissions are open until 30 September 2026.' : 'Submissions closed on 30 September 2026 (the deadline had been extended from 20 September), and the photo selection was completed on 12 October 2026.') + ' You can still come to the exhibition!', links: [L.whatis, L.register] },
     { id: 'register', k: ['register', 'registration', 'visitor', 'attend', 'attending', 'invite', 'invited', 'invited schools', 'school registration', 'teacher', 'how to attend', 'come to spectrum'], a: () => 'Visitor registration for Spectrum is for invited schools. One teacher can register a whole group by entering how many students are coming. Fill in the school details, the president\'s contact, the student names, and confirm. After you submit, you can tap Download PDF to save your registration (or Share PDF on WhatsApp) and send it to the club president.', links: [L.register], chips: ['Download the registration PDF', 'Contact the president'] },
@@ -112,12 +112,12 @@
     { id: 'camera_needed', k: ['do i need a camera', 'need a camera', 'no camera', 'only phone', 'phone only', 'equipment needed', 'what equipment'], a: () => 'No, you don\'t need a camera. Phone-only members are welcome (the application has "Phone only" and "None yet" options), and there is even a Mobile category in Spectrum. The club helps you learn the skills first.', links: [L.join], chips: ['Phone photography tips'] },
     { id: 'pdf', k: ['pdf', 'download pdf', 'download', 'print', 'printable', 'save as pdf'], a: () => 'PDFs are available in these places:\n• Join Us and Register: after submitting the form, tap Download PDF.\n• Photography tips: I can make a printable Photography Tips Cheat Sheet for you.\n• This chat: you can save our conversation as a PDF.\nUse the buttons below.', actions: ['tipsPdf', 'chatPdf'], links: [L.join, L.register] },
     { id: 'contact', k: ['contact', 'email', 'phone number', 'telephone', 'call', 'reach', 'whatsapp', 'get in touch', 'social media', 'facebook', 'instagram', 'follow', 'channel', 'contact details'], a: () => 'You can reach the club at:\n• Email: ' + EMAIL + '\n• Phone: ' + PHONE + '\n• President Sasidu Shanelka: 077 531 2890, Secretary Chethiya Sulakshana: 076 911 0822\n• Instagram: crownsmen_photography\n• Facebook: SSCPC Photography\n• WhatsApp channel for updates\nThe Contact page also has a message form.', links: [L.contact, L.fb, L.ig, L.wa] },
-    { id: 'location', k: ['location', 'directions', 'map', 'how to get', 'find the school', 'kandy', 'where is the school', 'address of school'], a: () => 'We are at St. Sylvester\'s College, Kandy, Sri Lanka. Spectrum 2026 takes place at the Cingolani Memorial Hall on the school premises.', links: [L.maps, L.contact] },
+    { id: 'location', k: ['location', 'directions', 'map', 'how to get', 'find the school', 'kandy', 'where is the school', 'address of school'], a: () => 'We are at St. Sylvester\'s College, Kandy, Sri Lanka. Spectrum 2026 takes place at the Cingolani Memorial Hall on the college premises.', links: [L.maps, L.contact] },
     { id: 'committee', k: ['committee', 'president', 'secretary', 'treasurer', 'vice president', 'editor', 'organizer', 'organiser', 'leaders', 'office bearers', 'executive', 'who runs'], a: q => { const roleHit = roleAnswer(q); if (roleHit) return roleHit; const m = MB(); if (!m.length) return 'You can meet the committee on the Committee page.'; const out = []; m.forEach(gr => (gr.people || gr.members || []).forEach(p => out.push('• ' + p.role + ': ' + p.name))); return out.length ? 'Here is the committee:\n' + out.join('\n') : 'You can meet the committee on the Committee page.'; }, links: [L.committee] },
     { id: 'events', k: ['events', 'upcoming', 'past events', 'what events', 'calendar', 'activities', 'happening', 'news', 'latest'], a: () => { const e = EV(); if (!e.length) return 'See the Spectrum page for what\'s coming up.'; return 'Events on our site:\n' + e.map(x => '• ' + x.name + ' (' + (x.date || '') + (x.venue ? ', ' + x.venue : '') + ')').join('\n'); }, links: [L.spectrum, L.gallery] },
-    { id: 'gallery', k: ['gallery', 'albums', 'album', 'see photos', 'view photos', 'your photos', 'club photos', 'event photos', 'photo albums', 'pictures of events'], a: () => { const a = AL(); return 'Our Gallery has photo albums from school events' + (a.length ? ' such as:\n' + a.slice(0, 6).map(x => '• ' + x.name + (x.info && x.info.date ? ' (' + x.info.date + ')' : '')).join('\n') : '.') + '\nOpen an album to browse and view the photos; each links to the full post on Facebook.'; }, links: [L.gallery, L.fb] },
+    { id: 'gallery', k: ['gallery', 'albums', 'album', 'see photos', 'view photos', 'your photos', 'club photos', 'event photos', 'photo albums', 'pictures of events'], a: () => { const a = AL(); return 'Our Gallery has photo albums from college events' + (a.length ? ' such as:\n' + a.slice(0, 6).map(x => '• ' + x.name + (x.info && x.info.date ? ' (' + x.info.date + ')' : '')).join('\n') : '.') + '\nOpen an album to browse and view the photos; each links to the full post on Facebook.'; }, links: [L.gallery, L.fb] },
     { id: 'wristband', k: ['wristband', 'crownsmen', 'band', 'merch', 'merchandise', 'price'], a: () => 'The official Crownsmen wristband appears on our announcement poster at Rs. 400. For how to get one, please contact the club.', links: [L.contact, L.spectrum] },
-    { id: 'school', k: ['school', 'st sylvester', 'sylvester', 'college', 'founded', 'history', 'since', 'crest', 'motto'], a: () => 'SSCPC belongs to St. Sylvester\'s College, Kandy, a school with a history going back to 1945. The school\'s motto on its crest is "Fortiter in Re". The club\'s motto is Capture. Create. Inspire.', links: [L.about] },
+    { id: 'school', k: ['school', 'st sylvester', 'sylvester', 'college', 'founded', 'history', 'since', 'crest', 'motto'], a: () => 'SSCPC belongs to St. Sylvester\'s College, Kandy, a college with a history going back to 1945. The college\'s motto on its crest is "Fortiter in Re". The club\'s motto is Capture. Create. Inspire.', links: [L.about] },
     { id: 'website', k: ['website', 'site', 'who made', 'developer', 'developed', 'built', 'made the website', 'dark mode', 'theme', 'install', 'app'], a: () => 'This website was developed by the SSCPC Crew. You can switch light/dark theme with the theme button in the menu, and install the site as an app from your browser menu.', links: [L.home] },
     { id: 'tipsmenu', k: ['tips', 'photography tips', 'advice', 'help me with photography', 'improve', 'better photos', 'get better', 'take good photos', 'good photos', 'photography help'], a: () => 'Happy to help you take better photos! Pick a topic below, or just ask, for example "how do I take photos at night?" or "what is the rule of thirds?"', tipsMenu: true }
   ];
@@ -221,6 +221,22 @@
     }
     if (/(pdf|download|save)/.test(x)) return { text: 'After a successful Join Us or Register submission, the page provides a **Download PDF** option. If you cannot see it, first confirm that the form submission completed successfully, then try again. You can also use the WhatsApp sharing option where available.', links: [L.join, L.register] };
     if (/whatsapp/.test(x)) return { text: 'After submitting the Join Us or Register form, use **Share PDF on WhatsApp** when the button appears. If it does not appear, use Download PDF first and share the saved PDF manually.', links: [L.join, L.register] };
+    return null;
+  }
+  /* everyday messages ("nice", "thank you", "bye") get a natural reply at once, with or without the AI.
+     Only a message that is nothing but small talk matches, so real questions are never caught. */
+  function smallTalk(q) {
+    const t = String(q).toLowerCase().replace(/['\u2019]/g, '').replace(/[^\p{L}\p{M}\p{N}👍❤🙏😊😍🔥👏 ]+/gu, ' ')
+      .replace(/\b(bro|machan|bot|sir|miss|so much|very much|a lot)\b/g, ' ').replace(/\s+/g, ' ').trim();
+    const is = re => new RegExp('^(?:' + re + ')$', 'u').test(t);
+    if (is('(ok |okay )?(thanks?( you)?|thank u|thanku|thx|tnx|ty|tysm)|🙏+')) return 'You’re welcome! Ask me anything else whenever you like.';
+    if (is('ස්තූතියි|ස්තුතියි|බොහොම ස්තූතියි|බොහොම ස්තුතියි|isthuthi|sthuthi')) return 'සාදරයෙන් පිළිගන්නවා! තව මොනවා හරි අවශ්‍ය නම් අහන්න.';
+    if (is('(wow |very |really |its |thats |this is )*(nice|cool|great|good|awesome|amazing|super|superb|excellent|beautiful|perfect|lovely|niceone|nice one|good job|well done|great work|nice work|wow|supiri|maru|patta|ela)( site| website| work)?|[👍❤😊😍🔥👏 ]+')) return 'Thank you, glad you like it! Would you like to see the gallery or get a photography tip?';
+    if (is('ok|okay|okey|k|kk|hmm+|alright|all right|i see|got it|fine|sure|hari|හරි')) return 'Alright. I’m here if you have another question.';
+    if (is('(ok )?(bye|bye bye|goodbye|good bye|see (you|ya)( later)?|good ?night|gn)')) return 'Goodbye, and happy shooting!';
+    if (is('(hi |hello |hey )?how (are|r) (you|u)( doing| today)?|whats up|wassup|kohomada|කොහොමද')) return 'I’m doing well, thank you! How can I help you today?';
+    if (is('(im |i am )?(sorry|sry)')) return 'No problem at all. What would you like to know?';
+    if (is('lol|haha+|hehe+')) return 'Glad that made you smile. Anything I can help with?';
     return null;
   }
   function answerLocal(q) {
@@ -452,7 +468,7 @@
     }
     const m = answerLocal(q);
     if (!m) {
-      addMsg('bot', 'I\'m not sure about that one. I can help with the club, Spectrum (dates, categories, registration), joining SSCPC, the committee, contact details, and photography tips. For anything else, the committee will be glad to help.', { links: [L.contact] });
+      addMsg('bot', 'Sorry, I didn’t quite get that. Could you say it another way? You can ask about Spectrum, joining the club, albums, the committee or photography tips.');
       setChips(DEFAULT_CHIPS); return;
     }
     if (m.type === 'direct') {
@@ -526,6 +542,12 @@
     addMsg('user', q);
     typing(true);
     try {
+      const small = smallTalk(q);
+      if (small) {
+        await new Promise(r => setTimeout(r, 300));
+        typing(false); if (stopped) return;
+        addMsg('bot', small); setChips(DEFAULT_CHIPS); await lastStream; return;
+      }
       /* things the bot does itself (PDFs, page links) are always answered locally */
       const nq = norm(q);
       const localOnly = /pdf|download|cheat sheet/.test(nq) || /^photography tips$/.test(nq);
@@ -561,6 +583,7 @@
     try {
       const pdf = await window.SSCPCPdf.generate('tips', { tips: TIPS });
       pdf.doc.save(pdf.name);
+      if (window.SSCPCInsights) window.SSCPCInsights.pdf(pdf.id);
     } catch (e) { addMsg('bot', 'Sorry, the PDF could not be created on this device.'); }
   }
   async function chatPdf() {
@@ -570,6 +593,7 @@
     try {
       const pdf = await window.SSCPCPdf.generate('chat', { turns: turns });
       pdf.doc.save(pdf.name);
+      if (window.SSCPCInsights) window.SSCPCInsights.pdf(pdf.id);
     } catch (e) { addMsg('bot', 'Sorry, the PDF could not be created on this device.'); }
   }
   function doAction(a) {
