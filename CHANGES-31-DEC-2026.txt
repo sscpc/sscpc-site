@@ -48,3 +48,6 @@ FOURTH ROUND
 
 FIFTH ROUND
  - One plainer button and corner style across the site; new 404.html.
+
+CHATBOT
+ - Natural replies to thanks, praise, ok, bye and similar; clearer "didn't get that" message; better AI conversation rules.
