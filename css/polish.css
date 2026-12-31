@@ -1,0 +1,133 @@
+/* Polish layer: motion, touch feel, and the camera effects (with js/polish.js). Delete the two tags in index.html to undo. */
+:root{--ease-out:cubic-bezier(.16,1,.3,1);--ease-in:cubic-bezier(.5,0,.75,0);--t-open:250ms;--t-close:150ms}
+
+/* the finished countdown was still showing 00:00:00:00, because .cd{display:grid} beat [hidden] */
+.cd[hidden],.tminus[hidden],.live[hidden]{display:none!important}
+
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+::selection{background:#6cc8ff;color:#04101e}
+
+/* every tap answers at once */
+button,.btn,a.btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.btn:active,.chip:active,button[type="submit"]:active{transform:scale(.97);transition-duration:80ms}
+@media (pointer:coarse){.burger{width:44px;height:44px}.chip{min-height:44px}}
+
+/* long names on vote cards: two lines instead of "Karunart..." */
+.ph-t,.ph-sc{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.vt-banner a{color:#6cc8ff;font-weight:700}
+
+/* photos develop like a darkroom print when they first scroll into view */
+img.develop{animation:develop 900ms var(--ease-out) var(--d,0ms) backwards}
+@keyframes develop{0%{filter:brightness(.15) sepia(1) contrast(.6) blur(6px)}55%{filter:brightness(1.12) sepia(.45) contrast(.95) blur(1px)}}
+
+/* autofocus brackets: they hunt, lock on the photo, and turn green like a camera */
+.af{position:fixed;left:0;top:0;z-index:45;pointer-events:none;opacity:0;--c:#f4f1e4;
+  transition:transform var(--t-open) var(--ease-out),width var(--t-open) var(--ease-out),height var(--t-open) var(--ease-out),opacity var(--t-close) var(--ease-in)}
+.af.on{opacity:1}
+.af i{position:absolute;width:18px;height:18px;border:2px solid var(--c);filter:drop-shadow(0 0 3px rgba(0,0,0,.8));transition:border-color 120ms}
+.af i:nth-child(1){left:0;top:0;border-width:2px 0 0 2px}.af i:nth-child(2){right:0;top:0;border-width:2px 2px 0 0}
+.af i:nth-child(3){left:0;bottom:0;border-width:0 0 2px 2px}.af i:nth-child(4){right:0;bottom:0;border-width:0 2px 2px 0}
+.af.lock{--c:#4ade80}
+
+/* eight-point spacing; button sides twice the top and bottom; 48px tall */
+.btn,.btn.cut{padding:16px 32px;min-height:48px}
+.reg-form{gap:16px}
+/* corners: a field's radius = card radius minus the gap, so curves nest */
+.reg-form input,.reg-form select,.reg-form textarea{border-radius:8px}
+
+/* no eyebrow labels above headings */
+.ab-eyebrow,.tminus,.vt-k,.sel-k:not(#sd-k),.hd-eyebrow{display:none!important}
+
+/* spinner inside the pressed button, only if sending takes over 200ms */
+button[type=submit]:disabled::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;opacity:0;animation:spin .7s linear infinite,appear 0s 200ms forwards}
+@keyframes spin{to{rotate:360deg}}
+@keyframes appear{to{opacity:1}}
+
+/* skeleton shimmer behind photos until they arrive */
+#albums-grid .album img,#thumbs .th img,#members img,#vote img{background:linear-gradient(100deg,#0b1d33 35%,#163352 50%,#0b1d33 65%) 0/300% 100%;animation:shimmer 1.4s linear infinite}
+img.loaded{animation-name:none;background:none}
+img.loaded.develop{animation:develop 900ms var(--ease-out) var(--d,0ms) backwards}
+@keyframes shimmer{to{background-position:-300% 0}}
+.foot-nav a[href="privacy.html"]{text-decoration:underline}
+
+@media (prefers-reduced-motion:reduce){
+  #albums-grid img,#thumbs img,#members img,#vote img,button[type=submit]:disabled::before{animation-duration:0s!important;animation-iteration-count:1!important}
+  img.develop,.menu li{animation:none}
+  .menu,.menu.open,.af{transition:none;translate:none}
+}
+
+/* headings: one colour, no accent phrase; same gap under every title */
+h2 .hl,.vt-h .hl{color:inherit;background:none;-webkit-text-fill-color:currentColor;text-shadow:none}
+h2{line-height:1.2;margin-bottom:24px}
+
+/* MENU: a glass panel unfolds from the button, rows slide in, page behind dims */
+@media (max-width:1100px){
+  .menu{display:flex;left:12px;right:12px;top:calc(4rem + 8px);gap:4px;padding:12px;border:1px solid rgba(108,200,255,.25);border-radius:24px;background:linear-gradient(160deg,#0c2340,#050e1c);box-shadow:0 24px 60px rgba(0,0,0,.6);visibility:hidden;opacity:0;clip-path:circle(0 at calc(100% - 28px) -24px);transition:clip-path .35s cubic-bezier(.5,0,.75,0),opacity .35s,visibility 0s .35s;max-height:calc(100dvh - 6rem);overflow:auto}
+  .menu.open{visibility:visible;opacity:1;clip-path:circle(160% at calc(100% - 28px) -24px);transition:clip-path .65s cubic-bezier(.16,1,.3,1),opacity .2s}
+  .menu li{opacity:0;transform:translateX(32px);transition:opacity .2s,transform .2s}
+  .menu.open li{opacity:1;transform:none;transition:opacity .4s,transform .55s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--i)*55ms + 90ms)}
+  .menu li:nth-child(1){--i:0}.menu li:nth-child(2){--i:1}.menu li:nth-child(3){--i:2}.menu li:nth-child(4){--i:3}.menu li:nth-child(5){--i:4}.menu li:nth-child(6){--i:5}.menu li:nth-child(7){--i:6}
+  .menu a,.menu a:hover{padding:14px 16px;border:0;border-radius:14px;font-size:.82rem;transform:none}
+  .menu a.on{background:rgba(108,200,255,.14);box-shadow:inset 3px 0 #6cc8ff;color:#6cc8ff}
+  .menu a:active{background:rgba(108,200,255,.25)}
+  .nav::after{content:"";position:absolute;left:0;right:0;top:100%;height:100dvh;background:rgba(1,6,14,.65);opacity:0;pointer-events:none;transition:opacity .35s;z-index:-1}
+  .nav:has(.menu.open)::after{opacity:1}
+}
+
+/* page changes and first load fade in gently */
+.sec.view.active>.wrap{animation:page-in .7s var(--ease-out) backwards}
+html:not(.loading) .intro{animation:page-in .9s var(--ease-out) backwards}
+@keyframes page-in{from{opacity:0}}
+
+/* nothing may be wider than the phone (the long email made Contact slide sideways) */
+html,body{overflow-x:clip}
+#contact .contact-layout>*{min-width:0}
+#contact .contact-layout{grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){#contact .contact-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
+#contact .ci-body a,#contact .ci-body strong,#contact .contact-note{overflow-wrap:anywhere}
+input,select,textarea{font-size:16px!important}
+
+/* ALBUM buttons */
+.gt-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:8px}
+.gt-tools .gt-chip{justify-content:flex-start;gap:12px;min-height:56px;padding:8px 16px 8px 8px;border-radius:16px;border:1px solid rgba(108,200,255,.22);background:linear-gradient(160deg,rgba(108,200,255,.12),rgba(108,200,255,.03));color:#f4f1e4;text-align:left;clip-path:none;transition:transform .25s var(--ease-out),border-color .25s,background-color .25s}
+.gt-tools .gt-chip[hidden]{display:none}
+.gt-tools .gt-chip svg{box-sizing:content-box;width:18px;height:18px;padding:11px;border-radius:12px;background:rgba(108,200,255,.16);color:#8ed5ff;transition:transform .35s var(--ease-out)}
+.gt-tools .gt-chip[aria-pressed="true"]{border-color:#6cc8ff;background:rgba(108,200,255,.25)}
+.gt-tools .gt-chip:hover{border-color:#6cc8ff;transform:translateY(-2px)}
+.gt-tools .gt-chip:hover svg{transform:scale(1.1) rotate(-6deg)}
+.gt-tools .gt-chip:active{transform:scale(.96)}
+
+/* SELECT bar: a low dock instead of a tall box over half the screen */
+.gt-bar:not([hidden]){left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:none;margin:auto;max-width:32rem;display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px;padding:12px;border-radius:20px;border:1px solid rgba(108,200,255,.3);background:rgba(7,22,42,.94);backdrop-filter:blur(14px);box-shadow:0 16px 40px rgba(0,0,0,.55);animation:dock-up .4s var(--ease-out);z-index:200}
+.gt-bar .gt-bar-c{grid-column:1/3;align-self:center;margin:0 0 0 4px}
+.gt-bar .gt-bar-b{justify-content:center;min-height:44px;padding:8px;border-radius:12px;white-space:nowrap}
+.gt-bar .gt-bar-b:last-child{grid-column:3;grid-row:1;min-height:32px;border:0;color:#8ed5ff;justify-self:end;padding:4px 12px}
+@keyframes dock-up{from{opacity:0;translate:0 100%}}
+
+/* PHOTO buttons: icon tiles, the heart and thumb pop when switched on */
+.gt-lb{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px;width:100%;max-width:28rem;margin:auto}
+.gt-lb .gt-lb-b{flex-direction:column;justify-content:center;gap:6px;min-height:60px;padding:8px 4px;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.08);letter-spacing:.02em;text-transform:none;font-size:.7rem;transition:transform .2s var(--ease-out),background .25s}
+.gt-lb .gt-lb-b svg{width:20px;height:20px}
+.gt-lb .gt-lb-b:hover{transform:translateY(-3px);background:rgba(108,200,255,.18)}
+.gt-lb .gt-lb-b:active{transform:scale(.92)}
+.gt-lb .gt-lb-b.on{background:#e0245e}
+.gt-lb .gt-like.on{background:#1f6fd1}
+.gt-lb .gt-lb-b.on svg{animation:pop .5s var(--ease-out)}
+@keyframes pop{40%{transform:scale(1.45) rotate(-12deg)}}
+
+@media (prefers-reduced-motion:reduce){.menu,.menu li,.sec.view.active>.wrap,.intro,.gt-bar:not([hidden]),.gt-lb svg{transition:none!important;animation:none!important}}
+@media(max-width:420px){#contact .contact-info{padding:16px}#contact .ci-body a[href^="mailto"]{font-size:.82rem}}
+
+/* ONE DESIGN SYSTEM (looks only, nothing is hidden or moved). Remove this block to undo. */
+:root{--r-s:12px;--r-l:20px}
+.cut,.chip,.cd div,.lb-btn,.album-nav,.album-end__btn,.thumbs button,.ab-mini{clip-path:none;border-radius:var(--r-s)}
+.album,.album .inner,.info,.info-in,.slider,.slider-in,.sel-date,.sel-date-in,.ab-c1,.ab-c2,.ab-c3,.ab-f1,.ab-f2,.ab-moments-row img{clip-path:none;border-radius:var(--r-l)}
+.info,.album,.slider,.sel-date{overflow:hidden}
+.btn,.btn.cut,.btn.ghost,.gt-bar-b{border-radius:var(--r-s);text-transform:none;letter-spacing:.01em;font-size:.88rem;font-weight:600}
+.btn::after{content:none}
+.btn:hover{transform:translateY(-2px);box-shadow:none}
+.btn.ghost{border:1px solid rgba(108,200,255,.3);background:rgba(108,200,255,.07)}
+.menu a{text-transform:none;letter-spacing:.01em;font-size:.86rem}
+.menu a:hover{transform:none}
+.cd b{text-shadow:none}
