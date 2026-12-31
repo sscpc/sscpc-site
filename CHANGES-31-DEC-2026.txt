@@ -61,3 +61,6 @@ SEVENTH ROUND
 
 EIGHTH ROUND
  - Shrinking hero removed. Loading dots run longer. Home motto appears sooner.
+
+ADMIN
+ - Sections are in a drawer sliding from the left, grouped: Overview, Content, Spectrum, Settings; Publish at the bottom.
