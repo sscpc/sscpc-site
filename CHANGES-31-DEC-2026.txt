@@ -58,3 +58,6 @@ SIXTH ROUND
 
 SEVENTH ROUND
  - Lighter loading (no endless photo shimmer, cheaper reveal); slower reveal and page transitions.
+
+EIGHTH ROUND
+ - Shrinking hero removed. Loading dots run longer. Home motto appears sooner.
