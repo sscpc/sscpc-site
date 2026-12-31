@@ -1,0 +1,26 @@
+/* Sections live in a drawer that slides from the left. Remove the two drawer tags in index.html to undo. */
+#app{display:block!important}
+#app.hide{display:none!important}
+#app #side{position:fixed!important;z-index:60;left:0;top:0;bottom:0;width:min(300px,84vw);height:100dvh!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:2px!important;overflow-y:auto!important;overflow-x:hidden!important;padding:16px 12px calc(16px + env(safe-area-inset-bottom,0px))!important;border-radius:0 24px 24px 0!important;background:#07101f!important;color:#fff;box-shadow:none;transform:translateX(-102%);visibility:hidden;transition:transform .45s cubic-bezier(.22,1,.36,1),visibility 0s .45s}
+#app.drawer #side{transform:none;visibility:visible;box-shadow:24px 0 60px rgba(0,0,0,.45);transition:transform .5s cubic-bezier(.22,1,.36,1)}
+#app #side .brand{display:flex!important;order:0;padding:4px 8px 8px}
+#app #side .sp{display:none!important}
+#app #side .dh{margin:16px 12px 4px;font:600 .72rem system-ui;color:#8fa3c0}
+#app #side .tab[data-t]{display:flex!important;flex:none;flex-direction:row!important;align-items:center;gap:12px;width:100%!important;min-height:44px;margin:0;padding:8px 12px!important;border:0;border-radius:12px;background:transparent;color:#e8eefc;text-align:left;font-size:.9rem;transition:background .2s}
+#app #side .tab[data-t]::after{content:"›";margin-left:auto;opacity:.45;font-size:1.2rem}
+#app #side .tab[data-v]::after{content:attr(data-v) "  ›";font-size:.85rem}
+#app #side .tab[data-t]:hover{background:rgba(255,255,255,.08)}
+#app #side .tab[data-t].on,#app #side .tab[data-t].active,#app #side .tab[data-t][aria-current]{background:#2f55ff;color:#fff}
+#app #side .tab[data-t="publish"]{margin-top:24px;justify-content:center;background:#e8eefc;color:#07101f;font-weight:700}
+#app #side .tab[data-t="publish"]::after{content:none}
+#dburger{position:fixed;z-index:55;left:12px;top:12px;width:44px;height:44px;border:0;border-radius:12px;background:#07101f;color:#fff;font-size:1.3rem;cursor:pointer}
+#dscrim{position:fixed;inset:0;z-index:58;background:rgba(2,6,16,.55);opacity:0;pointer-events:none;transition:opacity .4s}
+#app.drawer #dscrim{opacity:1;pointer-events:auto}
+#app #main{padding-top:68px!important}
+@media (prefers-reduced-motion:reduce){#app #side,#dscrim{transition:none!important}}
+/* desktop: the grouped sections stay open as a sidebar */
+@media (min-width:900px){
+  #app #side{transform:none!important;visibility:visible!important;width:240px;border-radius:0!important;box-shadow:none!important;transition:none}
+  #app #main{margin-left:240px!important;padding-top:24px!important;width:auto}
+  #dburger,#dscrim{display:none}
+}
