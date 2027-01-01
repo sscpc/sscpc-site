@@ -47,8 +47,8 @@ const LOCAL_KEYS = {
 const ENV = Object.assign({}, LOCAL_KEYS, process.env);   /* a Vercel environment variable, if set, wins */
 const PROVIDERS = {
   groq:       { type: 'openai', url: 'https://api.groq.com/openai/v1/chat/completions', key: () => ENV.GROQ_API_KEY, model: () => ENV.GROQ_MODEL || 'openai/gpt-oss-120b' },
-  gemini:     { type: 'openai', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', key: () => ENV.GEMINI_API_KEY, model: () => ENV.GEMINI_MODEL || 'gemini-3.5-flash' },
-  'gemini-backup': { type: 'openai', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', key: () => ENV.GEMINI_API_KEY, model: () => ENV.GEMINI_BACKUP_MODEL || 'gemini-3.5-flash-lite' },
+  gemini:     { type: 'openai', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', key: () => ENV.GEMINI_API_KEY, model: () => ENV.GEMINI_MODEL || 'gemini-3.5-flash-lite' },
+  'gemini-backup': { type: 'openai', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', key: () => ENV.GEMINI_API_KEY, model: () => ENV.GEMINI_BACKUP_MODEL || 'gemini-3.5-flash' },
   cerebras:   { type: 'openai', url: 'https://api.cerebras.ai/v1/chat/completions', key: () => ENV.CEREBRAS_API_KEY, model: () => ENV.CEREBRAS_MODEL || 'gpt-oss-120b' },
   mistral:    { type: 'openai', url: 'https://api.mistral.ai/v1/chat/completions', key: () => ENV.MISTRAL_API_KEY, model: () => ENV.MISTRAL_MODEL || 'mistral-small-latest' },
   openrouter: { type: 'openai', url: 'https://openrouter.ai/api/v1/chat/completions', key: () => ENV.OPENROUTER_API_KEY, model: () => ENV.OPENROUTER_MODEL || 'openrouter/free',
@@ -237,7 +237,7 @@ async function* providerText(p, system, msgs, signal) {
     const headers = { 'content-type': 'application/json', ...(p.headers || {}) };
     if (p.apiKey) headers.authorization = 'Bearer ' + p.apiKey;
     r = await fetch(p.url, { method: 'POST', signal, headers,
-      body: JSON.stringify({ model: p.model, messages: [{ role: 'system', content: system }, ...msgs], stream: true, temperature: 0.4, max_tokens: 900 }) });
+      body: JSON.stringify({ model: p.model, messages: [{ role: 'system', content: system }, ...msgs], stream: true, temperature: 0.4, max_tokens: 2200 }) });
   }
   if (!r.ok || !r.body) { const e = new Error('http ' + r.status); e.status = r.status; throw e; }
   for await (const data of sseLines(r.body)) {
@@ -259,9 +259,9 @@ async function* answer(system, msgs) {
   let providers = activeProviders();
   if (SINHALA.test(msgs[msgs.length - 1].content)) {
     /* Gemini's larger model writes far better Sinhala than the small or backup models */
-    system += '\n\nThe user wrote in Sinhala. Reply entirely in natural, everyday Sinhala in Sinhala script, the way a Sri Lankan photography teacher speaks. Keep camera words such as ISO, aperture, shutter speed, lens and RAW in English. Use short, simple sentences and never translate word for word from English.';
-    providers = providers.filter(p => p.id.startsWith('gemini')).map(p => ({ ...p, model: ENV.GEMINI_SINHALA_MODEL || 'gemini-3.5-flash' }))
-      .concat(providers);
+    system += '\n\nThe user wrote in Sinhala. Reply entirely in natural, everyday Sinhala in Sinhala script, the way a Sri Lankan photography teacher speaks. Keep camera words such as ISO, aperture, shutter speed, lens and RAW in English. Use short, simple, correct sentences and never translate word for word from English. Keep Aperture, Depth of Field, Shutter Speed and f-numbers as English words; aperture may be explained as ලෙන්ස් එකේ විවරය. Remember: a small aperture (large f-number) lets in less light, so the shutter must be SLOWER.';
+    const g = providers.filter(p => p.id.startsWith('gemini')).map(p => ENV.GEMINI_SINHALA_MODEL && p.id === 'gemini' ? { ...p, model: ENV.GEMINI_SINHALA_MODEL } : p);
+    providers = g.concat(providers.filter(p => !p.id.startsWith('gemini')));
   }
   for (const p of providers) {
     if (cooldown[p.id] && cooldown[p.id] > Date.now()) continue;
@@ -335,7 +335,7 @@ async function searched(system, msgs) {
 }
 /* free backup for "latest news": real headlines from photography sites' public feeds, no key needed */
 const FEEDS = [['PetaPixel', 'https://petapixel.com/feed/'], ['DPReview', 'https://www.dpreview.com/feeds/news.xml']];
-const plain = x => String(x || '').replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&amp;/g, '&').replace(/&#8217;|&#039;|&apos;/g, '’').replace(/&#\d+;|&[a-z]+;|[\[\]<>]/g, '').trim();
+const plain = x => String(x || '').replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&amp;/g, '&').replace(/&#8217;|&#039;|&apos;/g, '’').replace(/&#(x?)([0-9a-f]+);/gi, (_, h, n) => String.fromCodePoint(parseInt(n, h ? 16 : 10) || 32)).replace(/&quot;/g, '"').replace(/&[a-z]+;|[\[\]<>]/g, '').trim();
 async function headlines(question) {
   if (!/\b(latest|newest|news|new|recent|release[ds]?|announce\w*|updates?|firmware|upcoming)\b|අලුත්|නවතම/i.test(question)) return '';
   const all = [];
@@ -352,7 +352,12 @@ async function headlines(question) {
     } catch (_) { /* a feed that is down is skipped */ }
   }));
   const brand = (question.match(/canon|sony|nikon|fuji|panasonic|leica|hasselblad|ricoh|adobe|lightroom|photoshop/i) || [])[0];
-  const picked = all.filter(a => !brand || a.title.toLowerCase().includes(brand.toLowerCase())).sort((a, b) => b.date - a.date).slice(0, 6);
+  let pool = all.filter(a => !brand || a.title.toLowerCase().includes(brand.toLowerCase()));
+  if (/camera|lens|release|firmware/i.test(question)) {
+    const gear = pool.filter(a => /announc|launch|releas|unveil|introduc|new .*(camera|lens)|firmware|\b\d+mm\b/i.test(a.title));
+    if (gear.length) pool = gear;
+  }
+  const picked = pool.sort((a, b) => b.date - a.date).slice(0, 6);
   if (!picked.length) return '';
   return 'Latest headlines I could fetch' + (brand ? ' about ' + brand : '') + ' (from news feeds, not a full web search; some may be rumours):\n\n' +
     picked.map(a => '- ' + a.date.toISOString().slice(0, 10) + ' · ' + a.site + ': [' + a.title + '](' + a.link + ')').join('\n');
