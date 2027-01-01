@@ -376,7 +376,7 @@ a.tbtn{text-decoration:none;display:inline-block}
 
 <dialog id="dlg"></dialog>
 <dialog id="cdlg"></dialog>
-<script src="confirm.js"></script>
+<script src="/admin/confirm.js?v=2"></script>
 <script>
 const $=s=>document.querySelector(s),h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.innerHTML=x;return e};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -810,7 +810,7 @@ addEventListener('beforeunload',e=>{if(D&&(changed().length||Object.keys(ST).len
 <link rel="stylesheet" href="/admin/articles.css?v=3">
 <script src="/js/article-view.js" defer></script>
 <script src="/admin/articles.js?v=3" defer></script>
-<link rel="stylesheet" href="drawer.css?v=2">
-<script src="drawer.js?v=2"></script>
+<link rel="stylesheet" href="/admin/drawer.css?v=3">
+<script src="/admin/drawer.js?v=3"></script>
 </body>
 </html>

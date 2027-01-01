@@ -253,6 +253,12 @@
     if (/(fee|price|cost|how much|free)/.test(t) && /join|member/.test(t)) return 'The website doesn’t list a membership fee. Please ask the committee before applying; the application itself is on the Join Us page.';
     return null;
   }
+  function buyAnswer(q) {
+    const t = q.toLowerCase();
+    if (!/\b(buy|buying|purchase|which|recommend|best|choose|budget|going to get)\b/.test(t) || !/\b(camera|camara|cam|mirrorless|dslr|lens)\b/.test(t)) return null;
+    if (/lens/.test(t)) return 'For a first extra lens, a 50mm f/1.8 is cheap and good for portraits and low light. For wildlife or sports, look at a telephoto zoom such as 55–250mm or 70–300mm. Check that it fits your camera’s mount. What do you mostly shoot?';
+    return 'Good choice to think it through. For a first mirrorless camera, look at the Canon EOS R50, Sony ZV-E10 or a6100, or Nikon Z50. Compare how each feels in your hand, autofocus, lens prices and your budget (count the lens and memory card too). A used body in good condition can save money. Check current prices at a local shop. What do you mainly want to photograph, and what is your budget?';
+  }
   function answerLocal(q) {
     const nq = norm(q);
     if (!nq) return null;
@@ -556,7 +562,7 @@
     addMsg('user', q);
     typing(true);
     try {
-      const small = smallTalk(q) || sureAnswer(q);
+      const small = smallTalk(q);
       if (small) {
         await new Promise(r => setTimeout(r, 300));
         typing(false); if (stopped) return;
@@ -584,7 +590,8 @@
       await new Promise(r => setTimeout(r, 350));
       if (stopped) { typing(false); return; }
       typing(false);
-      respondLocal(q);
+      const sure = sureAnswer(q) || buyAnswer(q);
+      if (sure) { addMsg('bot', sure); setChips(DEFAULT_CHIPS); } else respondLocal(q);
       await lastStream;
     } finally { typing(false); setBusy(false); }
   }
