@@ -252,9 +252,16 @@ async function* providerText(p, system, msgs, signal) {
 }
 
 /* tries the providers in order; yields text from the first one that produces any */
+const SINHALA = /[\u0D80-\u0DFF]/;
 async function* answer(system, msgs) {
   const started = Date.now();
-  const providers = activeProviders();
+  let providers = activeProviders();
+  if (SINHALA.test(msgs[msgs.length - 1].content)) {
+    /* Gemini's larger model writes far better Sinhala than the small or backup models */
+    system += '\n\nThe user wrote in Sinhala. Reply entirely in natural, everyday Sinhala in Sinhala script, the way a Sri Lankan photography teacher speaks. Keep camera words such as ISO, aperture, shutter speed, lens and RAW in English. Use short, simple sentences and never translate word for word from English.';
+    providers = providers.filter(p => p.id === 'gemini').map(p => ({ ...p, model: ENV.GEMINI_SINHALA_MODEL || 'gemini-3.5-flash' }))
+      .concat(providers);
+  }
   for (const p of providers) {
     if (cooldown[p.id] && cooldown[p.id] > Date.now()) continue;
     if (Date.now() - started > TOTAL_START_MS) break;
@@ -308,14 +315,16 @@ async function readBody(req) {
 
 /* questions about current things get a live Google Search through Gemini, with source links */
 const NEWSY = /\b(latest|newest|news|recent|upcoming|release[ds]?|announce\w*|rumou?rs?|firmware|this (year|month|week)|202[6-9]|price|competitions?|exhibitions?|awards?)\b|අලුත්|නවතම/i;
+let lastSearch = 'not tried';
 async function searched(system, msgs) {
   const model = ENV.GEMINI_MODEL || 'gemini-3.5-flash';
   const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
-    method: 'POST', signal: AbortSignal.timeout(20000),
+    method: 'POST', signal: AbortSignal.timeout(7000),
     headers: { 'content-type': 'application/json', 'x-goog-api-key': ENV.GEMINI_API_KEY },
     body: JSON.stringify({ system_instruction: { parts: [{ text: system + '\nUse search results, give dates, prefer manufacturer announcements.' }] },
       contents: msgs.map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.content }] })), tools: [{ google_search: {} }] })
   });
+  lastSearch = 'http ' + r.status;
   if (!r.ok) return '';
   const c = ((await r.json()).candidates || [])[0] || {};
   const text = ((c.content || {}).parts || []).map(p => p.text || '').join('').trim();
@@ -325,6 +334,21 @@ async function searched(system, msgs) {
 }
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  if (req.method === 'GET' && /[?&]test\b/.test(req.url || '')) {          /* open /api/chat?test=1 to try each AI for real */
+    if (rateLimited(req)) return sendJSON(res, 429, { error: 'slow down' });
+    const q = [{ role: 'user', content: 'Reply with the word OK' }], out = {};
+    await Promise.all(activeProviders().filter(p => !p.anonymous).map(async p => {
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 7000);
+      try {
+        for await (const piece of providerText(p, 'Be brief.', q, ctl.signal)) if (piece) break;
+        out[p.id] = 'working';
+      } catch (e) { out[p.id] = 'failed: ' + String((e && e.message) || e).replace(/[A-Za-z0-9_\-]{20,}/g, '***').slice(0, 160); }
+      finally { clearTimeout(t); }
+    }));
+    let search = 'no GEMINI_API_KEY';
+    if (ENV.GEMINI_API_KEY) search = (await searched('Be brief.', [{ role: 'user', content: 'Latest camera release, one line' }]).catch(() => '')) ? 'working' : 'failed (' + lastSearch + ')';
+    return sendJSON(res, 200, { ai: out, liveSearch: search });
+  }
   if (req.method === 'GET') {                              /* quick check: which providers are switched on (never shows keys) */
     return sendJSON(res, 200, { providers: activeProviders().map(p => p.id + (p.anonymous && !p.apiKey ? ' (anonymous)' : '')), data: !!(await loadSiteData()) });
   }

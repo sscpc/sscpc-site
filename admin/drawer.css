@@ -6,9 +6,9 @@
 #app #side .brand{display:flex!important;order:0;padding:4px 8px 8px}
 #app #side .sp{display:none!important}
 #app #side .dh{margin:16px 12px 4px;font:600 .72rem system-ui;color:#8fa3c0}
-#app #side .tab[data-t]{display:flex!important;flex:none;flex-direction:row!important;align-items:center;gap:12px;width:100%!important;min-height:44px;margin:0;padding:8px 12px!important;border:0;border-radius:12px;background:transparent;color:#e8eefc;text-align:left;font-size:.9rem;transition:background .2s}
-#app #side .tab[data-t]::after{content:"›";margin-left:auto;opacity:.45;font-size:1.2rem}
-#app #side .tab[data-v]::after{content:attr(data-v) "  ›";font-size:.85rem}
+#app #side .tab[data-t]{display:flex!important;flex:none;flex-direction:row!important;align-items:center;gap:12px;width:100%!important;min-height:44px;margin:0;padding:8px 12px!important;border:0;border-radius:12px;background:transparent;color:#e8eefc;text-align:left;font-size:.72rem;transition:background .2s}
+#app #side .tab[data-t]::after{content:"›";margin-left:auto;opacity:.45;font-size:1rem}
+#app #side .tab[data-v]::after{content:attr(data-v) "  ›";font-size:.72rem}
 #app #side .tab[data-t]:hover{background:rgba(255,255,255,.08)}
 #app #side .tab[data-t].on,#app #side .tab[data-t].active,#app #side .tab[data-t][aria-current]{background:#2f55ff;color:#fff}
 #app #side .tab[data-t="publish"]{margin-top:24px;justify-content:center;background:#e8eefc;color:#07101f;font-weight:700}

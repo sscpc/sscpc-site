@@ -17,7 +17,7 @@
 
   /* ------------------------------------------------------------------ settings */
   const AI_ENDPOINT = '/api/chat';          /* set to '' to turn the AI mode off completely */
-  const AI_TIMEOUT_MS = 12000;         /* wait for the first piece of an answer */
+  const AI_TIMEOUT_MS = 25000;         /* wait for the first piece of an answer */
   const AI_IDLE_MS = 15000;            /* give up if a streaming answer stalls this long */
   const SITE_URL = 'https://sscpc.vercel.app/';
   const EMAIL = 'sylvestrian.photography@gmail.com';
@@ -258,6 +258,12 @@
     if (!/\b(buy|buying|purchase|which|recommend|best|choose|budget|going to get)\b/.test(t) || !/\b(camera|camara|cam|mirrorless|dslr|lens)\b/.test(t)) return null;
     if (/lens/.test(t)) return 'For a first extra lens, a 50mm f/1.8 is cheap and good for portraits and low light. For wildlife or sports, look at a telephoto zoom such as 55–250mm or 70–300mm. Check that it fits your camera’s mount. What do you mostly shoot?';
     return 'Good choice to think it through. For a first mirrorless camera, look at the Canon EOS R50, Sony ZV-E10 or a6100, or Nikon Z50. Compare how each feels in your hand, autofocus, lens prices and your budget (count the lens and memory card too). A used body in good condition can save money. Check current prices at a local shop. What do you mainly want to photograph, and what is your budget?';
+  }
+  function offlineAnswer(q) {
+    if (/[\u0D80-\u0DFF]/.test(q)) return 'සමාවෙන්න, මේ වෙලාවේ AI සේවාවට සම්බන්ධ වෙන්න බැහැ. ටික වෙලාවකින් නැවත උත්සාහ කරන්න.';
+    if (/\b(cameras?|camara|lens|lenses|firmware|canon|sony|nikon|fujifilm|photography)\b/i.test(q) && /\b(latest|newest|new|news|updates?|release[ds]?|upcoming)\b/i.test(q) && !/club|sscpc|spectrum|event/i.test(q))
+      return 'I can’t reach the AI right now, so I can’t check the latest camera news. Please try again shortly, or see [DPReview](https://www.dpreview.com/) and [PetaPixel](https://petapixel.com/).';
+    return null;
   }
   function answerLocal(q) {
     const nq = norm(q);
@@ -619,7 +625,7 @@
       await new Promise(r => setTimeout(r, 350));
       if (stopped) { typing(false); return; }
       typing(false);
-      const sure = sureAnswer(q) || buyAnswer(q);
+      const sure = sureAnswer(q) || buyAnswer(q) || offlineAnswer(q);
       if (sure) { addMsg('bot', sure); setChips(DEFAULT_CHIPS); } else respondLocal(q);
       await lastStream;
     } finally { typing(false); setBusy(false); }
