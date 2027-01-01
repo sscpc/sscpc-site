@@ -46,8 +46,9 @@ const LOCAL_KEYS = {
 };
 const ENV = Object.assign({}, LOCAL_KEYS, process.env);   /* a Vercel environment variable, if set, wins */
 const PROVIDERS = {
-  groq:       { type: 'openai', url: 'https://api.groq.com/openai/v1/chat/completions', key: () => ENV.GROQ_API_KEY, model: () => ENV.GROQ_MODEL || 'llama-3.3-70b-versatile' },
+  groq:       { type: 'openai', url: 'https://api.groq.com/openai/v1/chat/completions', key: () => ENV.GROQ_API_KEY, model: () => ENV.GROQ_MODEL || 'openai/gpt-oss-120b' },
   gemini:     { type: 'openai', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', key: () => ENV.GEMINI_API_KEY, model: () => ENV.GEMINI_MODEL || 'gemini-3.5-flash' },
+  'gemini-backup': { type: 'openai', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', key: () => ENV.GEMINI_API_KEY, model: () => ENV.GEMINI_BACKUP_MODEL || 'gemini-3.5-flash-lite' },
   cerebras:   { type: 'openai', url: 'https://api.cerebras.ai/v1/chat/completions', key: () => ENV.CEREBRAS_API_KEY, model: () => ENV.CEREBRAS_MODEL || 'gpt-oss-120b' },
   mistral:    { type: 'openai', url: 'https://api.mistral.ai/v1/chat/completions', key: () => ENV.MISTRAL_API_KEY, model: () => ENV.MISTRAL_MODEL || 'mistral-small-latest' },
   openrouter: { type: 'openai', url: 'https://openrouter.ai/api/v1/chat/completions', key: () => ENV.OPENROUTER_API_KEY, model: () => ENV.OPENROUTER_MODEL || 'openrouter/free',
@@ -57,7 +58,7 @@ const PROVIDERS = {
   llm7:       { type: 'openai', url: 'https://api.llm7.io/v1/chat/completions', anonymous: true, key: () => ENV.LLM7_API_KEY, model: () => ENV.LLM7_MODEL || 'gpt-oss:20b' },
   custom:     { type: 'openai', get url() { return (ENV.AI_BASE_URL || '').replace(/\/+$/, '') + '/chat/completions'; }, key: () => ENV.AI_API_KEY, model: () => ENV.AI_MODEL || '' }
 };
-const DEFAULT_ORDER = 'groq,gemini,cerebras,mistral,openrouter,anthropic,custom,ovh,llm7';
+const DEFAULT_ORDER = 'gemini,gemini-backup,groq,cerebras,mistral,openrouter,anthropic,custom,ovh,llm7';
 
 function activeProviders() {
   const order = (ENV.AI_PROVIDER_ORDER || DEFAULT_ORDER).split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
@@ -259,7 +260,7 @@ async function* answer(system, msgs) {
   if (SINHALA.test(msgs[msgs.length - 1].content)) {
     /* Gemini's larger model writes far better Sinhala than the small or backup models */
     system += '\n\nThe user wrote in Sinhala. Reply entirely in natural, everyday Sinhala in Sinhala script, the way a Sri Lankan photography teacher speaks. Keep camera words such as ISO, aperture, shutter speed, lens and RAW in English. Use short, simple sentences and never translate word for word from English.';
-    providers = providers.filter(p => p.id === 'gemini').map(p => ({ ...p, model: ENV.GEMINI_SINHALA_MODEL || 'gemini-3.5-flash' }))
+    providers = providers.filter(p => p.id.startsWith('gemini')).map(p => ({ ...p, model: ENV.GEMINI_SINHALA_MODEL || 'gemini-3.5-flash' }))
       .concat(providers);
   }
   for (const p of providers) {
@@ -332,6 +333,30 @@ async function searched(system, msgs) {
   if (!text || !src.length) return '';
   return text + '\n\nSources:\n' + src.map(w => '- [' + String(w.title || 'source').replace(/[\[\]]/g, '') + '](' + w.uri + ')').join('\n');
 }
+/* free backup for "latest news": real headlines from photography sites' public feeds, no key needed */
+const FEEDS = [['PetaPixel', 'https://petapixel.com/feed/'], ['DPReview', 'https://www.dpreview.com/feeds/news.xml']];
+const plain = x => String(x || '').replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&amp;/g, '&').replace(/&#8217;|&#039;|&apos;/g, '’').replace(/&#\d+;|&[a-z]+;|[\[\]<>]/g, '').trim();
+async function headlines(question) {
+  if (!/\b(latest|newest|news|new|recent|release[ds]?|announce\w*|updates?|firmware|upcoming)\b|අලුත්|නවතම/i.test(question)) return '';
+  const all = [];
+  await Promise.all(FEEDS.map(async ([site, url]) => {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(4000), headers: { 'user-agent': 'SSCPC-site' } });
+      if (!r.ok) return;
+      for (const item of (await r.text()).match(/<(item|entry)[\s>][\s\S]*?<\/\1>/g) || []) {
+        const tag = n => (item.match(new RegExp('<' + n + '[^>]*>([\\s\\S]*?)</' + n + '>')) || [])[1];
+        const title = plain(tag('title')), link = plain(tag('link')) || (item.match(/<link[^>]*href="([^"]+)"/) || [])[1];
+        const date = new Date(plain(tag('pubDate') || tag('published') || tag('updated')));
+        if (title && /^https:\/\/[^\s()]+$/.test(link || '') && !isNaN(date)) all.push({ site, title, link, date });
+      }
+    } catch (_) { /* a feed that is down is skipped */ }
+  }));
+  const brand = (question.match(/canon|sony|nikon|fuji|panasonic|leica|hasselblad|ricoh|adobe|lightroom|photoshop/i) || [])[0];
+  const picked = all.filter(a => !brand || a.title.toLowerCase().includes(brand.toLowerCase())).sort((a, b) => b.date - a.date).slice(0, 6);
+  if (!picked.length) return '';
+  return 'Latest headlines I could fetch' + (brand ? ' about ' + brand : '') + ' (from news feeds, not a full web search; some may be rumours):\n\n' +
+    picked.map(a => '- ' + a.date.toISOString().slice(0, 10) + ' · ' + a.site + ': [' + a.title + '](' + a.link + ')').join('\n');
+}
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'GET' && /[?&]test\b/.test(req.url || '')) {          /* open /api/chat?test=1 to try each AI for real */
@@ -347,7 +372,7 @@ module.exports = async (req, res) => {
     }));
     let search = 'no GEMINI_API_KEY';
     if (ENV.GEMINI_API_KEY) search = (await searched('Be brief.', [{ role: 'user', content: 'Latest camera release, one line' }]).catch(() => '')) ? 'working' : 'failed (' + lastSearch + ')';
-    return sendJSON(res, 200, { ai: out, liveSearch: search });
+    return sendJSON(res, 200, { ai: out, liveSearch: search, newsFeeds: (await headlines('latest news').catch(() => '')) ? 'working' : 'failed' });
   }
   if (req.method === 'GET') {                              /* quick check: which providers are switched on (never shows keys) */
     return sendJSON(res, 200, { providers: activeProviders().map(p => p.id + (p.anonymous && !p.apiKey ? ' (anonymous)' : '')), data: !!(await loadSiteData()) });
@@ -379,7 +404,7 @@ module.exports = async (req, res) => {
   const wantsNews = NEWSY.test(last) && !/sscpc|sscck|spectrum|sylvester|club/i.test(last);
   let note = '';
   if (wantsNews) {
-    const live = ENV.GEMINI_API_KEY ? await searched(system, msgs).catch(() => '') : '';
+    const live = (ENV.GEMINI_API_KEY ? await searched(system, msgs).catch(() => '') : '') || await headlines(last).catch(() => '');
     if (!live) note = 'Note: I could not search the web just now, so this may be out of date. Please check the manufacturer’s website.\n\n';
     if (live) {
       if (!wantStream) return sendJSON(res, 200, { reply: live });
