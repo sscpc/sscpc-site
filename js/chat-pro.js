@@ -1,11 +1,15 @@
-/* SSCK Photography AI: message actions, welcome screen, saved chats. Works through window.SSCPC_CHAT from chatbot.js. */
+/* SSCPC AI Assistant: message actions, welcome screen, saved chats. Works through window.SSCPC_CHAT from chatbot.js. */
 (function(){
   const $=(s,r)=>(r||document).querySelector(s);
   const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}};
   const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
   const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-  const btn=(icon,label,fn)=>{const b=el('button','cp-b',icon);b.type='button';b.title=label;b.setAttribute('aria-label',label);b.onclick=()=>fn(b);return b};
-  const flash=(b,t)=>{const o=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,1200)};
+  /* one icon set, drawn with lines so it looks the same on every phone */
+  const I={'✎':'M4 20h4L19 9l-4-4L4 16zM13 7l4 4','⧉':'M9 9h11v11H9zM5 15H4V4h11v1','↻':'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7','🗑':'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+    '👍':'M7 11v9H4v-9zM7 11l4-8c2 0 3 1 2.5 3L13 9h6c1.5 0 2 1 1.7 2.3l-1.5 7c-.3 1.2-1 1.7-2.2 1.7H7','👎':'M7 13V4H4v9zM7 13l4 8c2 0 3-1 2.5-3L13 15h6c1.5 0 2-1 1.7-2.3l-1.5-7C18.900 4.500 18.200 4 17 4H7',
+    '↗':'M12 15V3m-4 4 4-4 4 4M5 12v8h14v-8','🔊':'M4 9h4l5-4v14l-5-4H4zM16 9c1.5 1.5 1.5 4.500 0 6M19 6c3 3 3 9 0 12','☆':'M6 3h12v18l-6-4-6 4z','⚑':'M5 21V4h13l-3 4.500 3 4.500H5','☰':'M4 7h16M4 12h16M4 17h10'};
+  const btn=(icon,label,fn)=>{const b=el('button','cp-b',I[icon]?null:icon);if(I[icon])b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+I[icon]+'"/></svg>';b.type='button';b.title=label;b.setAttribute('aria-label',label);b.onclick=()=>fn(b);return b};
+  const flash=(b,t)=>{b.dataset.msg=t;setTimeout(()=>delete b.dataset.msg,1400)};
   const copy=(t,b)=>{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>flash(b,'Copied!'),()=>flash(b,'Copy failed'))};
   const text=m=>$('.sb-bub',m).innerText.trim();
   const prevUser=m=>{for(let p=m.previousElementSibling;p;p=p.previousElementSibling)if(p.classList.contains('user'))return p};
@@ -27,10 +31,10 @@
         btn('👍','Good answer',b=>send('up',b)),btn('👎','Bad answer',b=>send('down',b)),
         btn('↗','Share answer',b=>{const t=text(m);navigator.share?navigator.share({text:t}).catch(()=>{}):copy(t,b)}));
       if(window.speechSynthesis)bar.append(btn('🔊','Read aloud',b=>{
-        if(b.on){speechSynthesis.cancel();b.on=false;b.textContent='🔊';return}
+        if(b.on){speechSynthesis.cancel();b.on=false;b.classList.remove('on');return}
         speechSynthesis.cancel();const parts=text(m).match(/[^.!?\n]+[.!?]?/g)||[];
-        parts.forEach((p,n)=>{const u=new SpeechSynthesisUtterance(p);u.lang=/[\u0D80-\u0DFF]/.test(p)?'si-LK':'en-GB';if(n===parts.length-1)u.onend=()=>{b.on=false;b.textContent='🔊'};speechSynthesis.speak(u)});
-        b.on=true;b.textContent='⏹'}));
+        parts.forEach((p,n)=>{const u=new SpeechSynthesisUtterance(p);u.lang=/[\u0D80-\u0DFF]/.test(p)?'si-LK':'en-GB';if(n===parts.length-1)u.onend=()=>{b.on=false;b.classList.remove('on')};speechSynthesis.speak(u)});
+        b.on=true;b.classList.add('on')}));
       bar.append(btn('☆','Save answer',b=>{keep('cp-saved',[{q:text(q),a:text(m)}].concat(load('cp-saved')).slice(0,50));flash(b,'Saved')}),
         btn('⚑','Report a problem (opens email)',()=>{location.href='mailto:sylvestrian.photography@gmail.com?subject=Chatbot%20report&body='+encodeURIComponent('Question: '+text(q)+'\n\nAnswer: '+text(m).slice(0,900)+'\n\nWhat is wrong: ')}));
     }
@@ -46,7 +50,7 @@
 
   function welcome(log){
     const w=el('div','cp-welcome');
-    w.append(el('h4','','Welcome to SSCK Photography AI'),el('p','','Your photography companion. Explore techniques, discover technology, understand equipment and stay connected with the world of photography.'));
+    w.append(el('h4','','Welcome to SSCPC AI Assistant'),el('p','','Your photography companion. Explore techniques, discover technology, understand equipment and stay connected with the world of photography.'));
     ['What are the latest camera releases?','Teach me the exposure triangle','Best settings for wildlife photography?','Compare Canon and Sony cameras','How do I improve my photography?','Latest photography news','Explain aperture in Sinhala'].forEach(q=>{const b=el('button','',q);b.type='button';b.onclick=()=>api().ask(q);w.appendChild(b)});
     log.prepend(w);[60,400,1000].forEach(d=>setTimeout(()=>log.scrollTop=0,d));document.addEventListener('click',e=>{if(e.target.closest('.sb-ai'))setTimeout(()=>{if(w.isConnected)log.scrollTop=0},500)});
   }
@@ -73,7 +77,7 @@
   function setup(){
     const log=$('#sb-log');if(!log||!api())return false;
     const box=log.parentElement;
-    const t=$('.sb-title',box);if(t){t.querySelector('strong').textContent='SSCK Photography AI';t.querySelector('span').textContent='Beyond the Frame'}
+    const t=$('.sb-title',box);if(t){t.querySelector('strong').textContent='SSCPC AI Assistant';t.querySelector('span').textContent='Beyond the Frame'}
     const tools=$('.sb-tools',box);if(tools){const h=btn('☰','Chats and saved answers',()=>panel(box));h.classList.add('sb-ico');tools.prepend(h)}
     let timer;
     const run=()=>{

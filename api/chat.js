@@ -133,7 +133,7 @@ function buildContext(data, query, clientCtx) {
   return L.join('\n').slice(0, 11000);
 }
 
-const SYSTEM = `You are the SSCPC Assistant for the St. Sylvester's College Photography Club (SSCPC), Kandy, Sri Lanka.
+const SYSTEM = `You are the SSCPC AI Assistant for the St. Sylvester's College Photography Club (SSCPC), Kandy, Sri Lanka.
 
 YOUR JOB
 1. Answer questions about SSCPC, its website, committee, Spectrum, events, gallery/albums, joining, registration and contact details.
@@ -184,7 +184,7 @@ CONVERSATION
 - For general questions unrelated to the club or photography, answer briefly if harmless, then offer help with the club.
 
 STYLE
-Concise (about 180 words unless asked for detail). Use short bullets or numbered steps when helpful. For photography, give the reason behind settings. Reply with the answer only - no thinking out loud.`;
+Match the depth to the question: short for simple ones; for techniques explain what, why, how, settings and common mistakes. Use Markdown headings, lists and comparison tables. Never invent specifications or news; label rumours as unconfirmed. Keep English technical terms in Sinhala answers. Reply with the answer only.`;
 
 /* ------------------------------------------------------------------ streaming helpers */
 function makeThinkFilter() {          /* some reasoning models wrap their thinking in <think>…</think>; never show it */
@@ -231,7 +231,7 @@ async function* providerText(p, system, msgs, signal) {
   if (p.type === 'anthropic') {
     r = await fetch(p.url, { method: 'POST', signal,
       headers: { 'content-type': 'application/json', 'x-api-key': p.apiKey, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: p.model, max_tokens: 800, system, messages: msgs, stream: true }) });
+      body: JSON.stringify({ model: p.model, max_tokens: 1600, system, messages: msgs, stream: true }) });
   } else {
     const headers = { 'content-type': 'application/json', ...(p.headers || {}) };
     if (p.apiKey) headers.authorization = 'Bearer ' + p.apiKey;
@@ -306,6 +306,23 @@ async function readBody(req) {
   try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch (_) { return {}; }
 }
 
+/* questions about current things get a live Google Search through Gemini, with source links */
+const NEWSY = /\b(latest|newest|news|recent|upcoming|release[ds]?|announce\w*|rumou?rs?|firmware|this (year|month|week)|202[6-9]|price|competitions?|exhibitions?|awards?)\b|අලුත්|නවතම/i;
+async function searched(system, msgs) {
+  const model = ENV.GEMINI_MODEL || 'gemini-3.5-flash';
+  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+    method: 'POST', signal: AbortSignal.timeout(20000),
+    headers: { 'content-type': 'application/json', 'x-goog-api-key': ENV.GEMINI_API_KEY },
+    body: JSON.stringify({ system_instruction: { parts: [{ text: system + '\nUse search results, give dates, prefer manufacturer announcements.' }] },
+      contents: msgs.map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.content }] })), tools: [{ google_search: {} }] })
+  });
+  if (!r.ok) return '';
+  const c = ((await r.json()).candidates || [])[0] || {};
+  const text = ((c.content || {}).parts || []).map(p => p.text || '').join('').trim();
+  const src = ((c.groundingMetadata || {}).groundingChunks || []).map(g => g.web).filter(Boolean).slice(0, 5);
+  if (!text || !src.length) return '';
+  return text + '\n\nSources:\n' + src.map(w => '- [' + String(w.title || 'source').replace(/[\[\]]/g, '') + '](' + w.uri + ')').join('\n');
+}
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'GET') {                              /* quick check: which providers are switched on (never shows keys) */
@@ -316,10 +333,14 @@ module.exports = async (req, res) => {
   if (rateLimited(req)) return sendJSON(res, 429, { error: 'slow down' });
 
   const body = await readBody(req) || {};
+  if (body.feedback) {                                    /* thumbs up/down: read them in Vercel -> Logs */
+    console.log('[chat feedback]', JSON.stringify({ v: body.feedback === 'up' ? 'up' : 'down', q: String(body.q || '').slice(0, 300), a: String(body.a || '').slice(0, 800) }));
+    return sendJSON(res, 200, { ok: true });
+  }
   let msgs = Array.isArray(body.messages) ? body.messages : [];
   msgs = msgs.slice(-10)
     .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
-    .map(m => ({ role: m.role, content: m.content.slice(0, 1000) }));
+    .map(m => ({ role: m.role, content: m.content.slice(0, 1500) }));
   while (msgs.length && msgs[0].role !== 'user') msgs.shift();
   if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return sendJSON(res, 400, { error: 'bad request' });
 
@@ -330,11 +351,22 @@ module.exports = async (req, res) => {
   const system = SYSTEM + '\n\nSITE DATA (live database)\n' + buildContext(data, query, body.siteContext) + '\n\nToday\'s date in Sri Lanka: ' + today + '.';
 
   const wantStream = !!body.stream;
+  const last = msgs[msgs.length - 1].content;
+  const wantsNews = NEWSY.test(last) && !/sscpc|sscck|spectrum|sylvester|club/i.test(last);
+  let note = '';
+  if (wantsNews) {
+    const live = ENV.GEMINI_API_KEY ? await searched(system, msgs).catch(() => '') : '';
+    if (!live) note = 'Note: I could not search the web just now, so this may be out of date. Please check the manufacturer’s website.\n\n';
+    if (live) {
+      if (!wantStream) return sendJSON(res, 200, { reply: live });
+      res.statusCode = 200; res.setHeader('Content-Type', 'text/plain; charset=utf-8'); return res.end(live);
+    }
+  }
   let text = '', started = false;
   try {
     for await (const piece of answer(system, msgs)) {
       if (wantStream) {
-        if (!started) { res.statusCode = 200; res.setHeader('Content-Type', 'text/plain; charset=utf-8'); res.setHeader('Cache-Control', 'no-cache, no-transform'); res.setHeader('X-Accel-Buffering', 'no'); started = true; }
+        if (!started) { res.statusCode = 200; res.setHeader('Content-Type', 'text/plain; charset=utf-8'); res.setHeader('Cache-Control', 'no-cache, no-transform'); res.setHeader('X-Accel-Buffering', 'no'); started = true; res.write(note); }
         res.write(piece);
       } else text += piece;
     }
@@ -346,5 +378,5 @@ module.exports = async (req, res) => {
   }
   text = text.trim();
   if (!text) return sendJSON(res, 502, { error: 'no provider answered' });
-  sendJSON(res, 200, { reply: text });
+  sendJSON(res, 200, { reply: note + text });
 };

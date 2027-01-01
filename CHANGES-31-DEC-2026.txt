@@ -64,3 +64,16 @@ EIGHTH ROUND
 
 ADMIN
  - Sections are in a drawer sliding from the left, grouped: Overview, Content, Spectrum, Settings; Publish at the bottom.
+
+ADMIN FIX
+ - drawer and confirm files now load from /admin/..., so they work when the page is opened as /admin.
+
+CHATBOT ASSISTANT
+ - The AI now answers first and is instructed as a photography mentor with current club facts; built-in answers are only the backup, with camera buying advice added.
+
+SSCK PHOTOGRAPHY AI
+ - js/chat-pro.js, css/chat-pro.css: message actions, welcome screen, chat history, saved answers.
+ - Tables and links in answers, Shift+Enter, live search with sources for current topics (needs GEMINI_API_KEY).
+
+ - Chat renamed to SSCPC AI Assistant; new icon option rows.
+ - The chatbot now says when a live search could not be done.

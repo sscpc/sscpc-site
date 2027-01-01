@@ -97,9 +97,9 @@
 
   /* ------------------------------------------------------------------ site facts */
   const FACTS = [
-    { id: 'greet', k: ['hello there'], a: () => 'Hi! I\'m the SSCPC assistant. Ask me about the club, Spectrum, joining, events, or photography tips.', chips: ['When is Spectrum?', 'How do I join?', 'Photography tips'] },
+    { id: 'greet', k: ['hello there'], a: () => 'Hi! I\'m the SSCPC AI Assistant. Ask me about the club, Spectrum, joining, events, or photography tips.', chips: ['When is Spectrum?', 'How do I join?', 'Photography tips'] },
     { id: 'thanks', k: ['thanks', 'thank you', 'thx', 'awesome'], a: () => 'You\'re welcome! Anything else I can help with?', chips: ['Photography tips', 'Contact the club'] },
-    { id: 'who', k: ['who are you', 'what are you', 'your name', 'are you ai', 'are you a bot', 'bot', 'assistant'], a: () => 'I\'m the SSCPC assistant, a helper for the St. Sylvester\'s College Photography Club website. I can answer questions about the club and Spectrum, point you to the right page, and share photography tips. For anything I can\'t answer, the club committee is happy to help.', links: [L.contact] },
+    { id: 'who', k: ['who are you', 'what are you', 'your name', 'are you ai', 'are you a bot', 'bot', 'assistant'], a: () => 'I\'m the SSCPC AI Assistant, a helper for the St. Sylvester\'s College Photography Club website. I can answer questions about the club and Spectrum, point you to the right page, and share photography tips. For anything I can\'t answer, the club committee is happy to help.', links: [L.contact] },
     { id: 'about', k: ['about the club', 'about us', 'about sscpc', 'what is sscpc', 'sscpc', 'the club', 'photography club', 'who is sscpc', 'what do you do', 'how many members', 'members of the club'], a: () => 'The St. Sylvester\'s College Photography Club (SSCPC) in Kandy brings together students who capture moments, explore creativity and turn experiences into visual stories. The club has 50+ members and covers college life, live sports and cultural events, with workshops, competitions, exhibitions and creative projects for photography and videography. Beginners and experienced members are both welcome.', links: [L.about, L.gallery] },
     { id: 'spectrum', k: ['spectrum', 'what is spectrum', 'spectrum 2026', 'exhibition', 'photography day'], a: () => 'Spectrum is the club\'s flagship event. It starts with an island-wide online photography competition, and the winning and selected photographs are then shown at a photography exhibition on the main Photography Day. The day also has talks by two professional photographers (the Chief Guest and Guest of Honour) and a certificate award ceremony for the winners. A new SCOPE award (Spectrum\'s Champion of Photography Excellence) also honours the best photographer of the competition.', links: [L.whatis, L.register] },
     { id: 'when', k: ['when is spectrum', 'spectrum date', 'date', 'when', 'what time', 'time', 'venue', 'where is spectrum', 'where', 'hall', 'cingolani', 'countdown', 'how many days', 'schedule'], a: () => { const e = EV().find(x => /spectrum/i.test(x.name)) || {}; return 'Spectrum 2026 is on ' + (e.date || 'Friday, 13 November 2026') + ', from ' + (e.time || '9:00 a.m. onwards') + ', at ' + (e.venue || 'Cingolani Memorial Hall') + ', St. Sylvester\'s College, Kandy. ' + spectrumCountdownLine(); }, links: [L.register, L.maps] },
@@ -286,12 +286,12 @@
   root.innerHTML =
     '<section class="sb-panel" id="sb-panel" role="dialog" aria-label="SSCPC assistant" hidden>' +
     '<header class="sb-head"><img src="images/logo.png" alt="" width="34" height="34" draggable="false">' +
-    '<div class="sb-title"><strong>SSCPC Assistant</strong><span>Club info &amp; photography tips</span></div>' +
+    '<div class="sb-title"><strong>SSCPC AI Assistant</strong><span>Club info &amp; photography tips</span></div>' +
     '<div class="sb-tools"><button type="button" class="sb-ico" data-act="chatPdf" title="Save chat as PDF" aria-label="Save chat as PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 20h14"/></svg></button>' +
     '<button type="button" class="sb-ico" data-act="close" title="Close" aria-label="Close assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></header>' +
     '<div class="sb-log" id="sb-log" role="log" aria-live="polite"></div>' +
     '<div class="sb-chips" id="sb-chips"></div>' +
-    '<div class="sb-form"><input id="sb-in" type="text" maxlength="400" placeholder="Ask about SSCPC or photography…" autocomplete="off" aria-label="Your question">' +
+    '<div class="sb-form"><textarea id="sb-in" rows="1" maxlength="1000" placeholder="Ask about SSCPC or photography…" autocomplete="off" aria-label="Your question"></textarea>' +
     '<button type="button" id="sb-send" aria-label="Send"><svg class="i-send" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-4 16-4-6-8-2Z"/></svg><svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg></button></div>' +
     '<p class="sb-foot">Answers about the club come from this website. Check details with the committee.</p></section>';
   document.body.appendChild(root);
@@ -320,6 +320,17 @@
       .replace(/(^|[\s(>])\*(?![\s*])([^*\n]+?)(?<![\s*])\*(?=$|[\s).,;:!?<])/g, '$1<i>$2</i>');
   }
   function fmt(s) {
+    const links = [];
+    s = String(s == null ? '' : s).replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, t, u) => '\u0001' + (links.push([t, u]) - 1) + '\u0001');
+    const back = h => h.replace(/\u0001(\d+)\u0001/g, (_, n) => '<a href="' + esc(links[n][1]) + '" target="_blank" rel="noopener noreferrer">' + esc(links[n][0]) + '</a>');
+    const parts = s.split(/((?:^\|.*\|[ \t]*(?:\n|$))+)/m);
+    return back(parts.map((p, i) => {
+      if (!(i % 2)) return p.trim() ? fmtText(p) : '';
+      const rows = p.trim().split('\n').filter(r => !/^\|[\s:|-]+\|\s*$/.test(r));
+      return '<table>' + rows.map((r, n) => '<tr>' + r.trim().slice(1, -1).split('|').map(c => (n ? '<td>' : '<th>') + inline(esc(c.trim())) + (n ? '</td>' : '</th>')).join('') + '</tr>').join('') + '</table>';
+    }).join(''));
+  }
+  function fmtText(s) {
     const lines = esc(String(s == null ? '' : s)).replace(/\r/g, '').split('\n');
     let out = '', list = null, para = [];
     const flushPara = () => { if (para.length) { out += '<p>' + para.join('<br>') + '</p>'; para = []; } };
@@ -524,7 +535,7 @@
 
   /* Ask the AI and show its answer live as it streams in. Throws only if nothing at all arrived (then we fall back). */
   async function respondAI() {
-    const msgs = history.slice(-8).map(h => ({ role: h.role === 'user' ? 'user' : 'assistant', content: h.text.slice(0, 600) }));
+    const msgs = history.slice(-8).map(h => ({ role: h.role === 'user' ? 'user' : 'assistant', content: h.text.slice(0, 1200) }));
     /* API requires first message to be from user */
     while (msgs.length && msgs[0].role !== 'user') msgs.shift();
     const ctl = new AbortController(); curFetch = ctl;
@@ -555,6 +566,24 @@
     } finally { clearTimeout(to); curFetch = null; }
   }
 
+  /* used by js/chat-pro.js */
+  function rewind(node) {
+    const users = [...log.querySelectorAll('.sb-msg.user')], n = users.indexOf(node);
+    if (n < 0) return;
+    let seen = -1; const i = history.findIndex(h => h.role === 'user' && ++seen === n);
+    if (i >= 0) history.length = i;
+    while (node.nextSibling) node.nextSibling.remove();
+    node.remove();
+  }
+  window.SSCPC_CHAT = {
+    ask: q => ask(q), busy: () => busy, rewind: rewind,
+    reset: () => { const u = log.querySelector('.sb-msg.user'); if (u) rewind(u); },
+    restore: list => list.forEach(m => {
+      if (m[0] === 'user') return addMsg('user', m[1]);
+      const d = document.createElement('div'); d.className = 'sb-msg bot';
+      d.innerHTML = '<div class="sb-bub">' + fmt(m[1]) + '</div>'; log.appendChild(d); history.push({ role: 'bot', text: m[1] });
+    })
+  };
   async function ask(q) {
     q = String(q || '').trim(); if (!q || busy) return;
     stopped = false; setBusy(true);
@@ -626,7 +655,7 @@
     panel.hidden = false; root.classList.add('open'); document.documentElement.classList.add('sb-open');
     if (!opened) {
       opened = true;
-      addMsg('bot', 'Hi! I\'m the SSCPC assistant. Ask me about the club, Spectrum 2026, joining, or get photography tips.');
+      addMsg('bot', 'Hi! I\'m the SSCPC AI Assistant. Ask me about the club, Spectrum 2026, joining, or get photography tips.');
       setChips(DEFAULT_CHIPS);
     }
     setTimeout(() => input.focus({ preventScroll: true }), 50);
@@ -635,7 +664,7 @@
   aiBtn.addEventListener('click', () => { if (panel.hidden) openPanel(); });
   root.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => doAction(b.dataset.act)));
   $('#sb-send').addEventListener('click', () => (busy ? stopGen() : ask(input.value)));
-  input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ask(input.value); } });
+  input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(input.value); } });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) closePanel(); });
 
   /* a link with ?assistant=1 (the QR code on the tips PDF) opens the assistant once the page has loaded */

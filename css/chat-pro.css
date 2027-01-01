@@ -1,8 +1,12 @@
-.cp-bar{display:flex;flex-wrap:wrap;gap:2px;margin:4px 0 0;user-select:none}
-.sb-msg.user{flex-wrap:wrap}.sb-msg.user .cp-bar{width:100%;justify-content:flex-end}
-.sb-msg.bot{flex-wrap:wrap}.sb-msg.bot .cp-bar{width:100%}
-.cp-b{min-width:32px;min-height:32px;padding:4px 8px;border:0;border-radius:8px;background:transparent;color:#a9bdd8;font-size:13px;cursor:pointer}
+/* option rows: one slim pill under a reply, round buttons under your message */
+.cp-bar{display:inline-flex;flex-wrap:nowrap;gap:0;margin:4px 0 2px;padding:0;border:0;background:none;user-select:none;max-width:100%}
+.sb-msg.user,.sb-msg.bot{flex-direction:column}.sb-msg.user{align-items:flex-end}.sb-msg.bot{align-items:flex-start}
+.cp-b{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 1 34px;min-width:30px;height:34px;padding:0;border:0;border-radius:999px;background:transparent;color:#a9bdd8;cursor:pointer;transition:background .2s,color .2s,transform .15s}
+.cp-b svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .cp-b:hover,.cp-b:focus-visible{background:rgba(108,200,255,.18);color:#fff}
+.cp-b:active{transform:scale(.88)}.cp-b.on{background:#1f6fd1;color:#fff}
+.cp-b[data-msg]::after{content:attr(data-msg);position:absolute;bottom:calc(100% + 6px);left:50%;translate:-50% 0;white-space:nowrap;padding:3px 8px;border-radius:8px;background:#f4f1e4;color:#04101e;font-size:11px;z-index:3}
+.cp-panel>.cp-b,.cp-panel details .cp-b{flex:none;padding:0 12px}
 .cp-welcome{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0}
 .cp-welcome h4{width:100%;margin:0;font-size:1.05rem}.cp-welcome p{width:100%;margin:0;color:#a9bdd8;font-size:.82rem}
 .cp-welcome button{padding:8px 12px;border-radius:999px;border:1px solid rgba(108,200,255,.35);background:rgba(108,200,255,.08);color:inherit;font-size:.78rem;cursor:pointer}
