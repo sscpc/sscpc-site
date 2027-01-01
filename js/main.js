@@ -65,36 +65,28 @@ tick();setInterval(tick,1000);
 
   setDot(maroon,-GAP,0);setDot(ivory,0,0);setDot(navy,GAP,0);
 
-  function easeInOut(t){return t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+  function easeInOut(t){return -(Math.cos(Math.PI*t)-1)/2}
 
-  function runStep(){
-    return new Promise(resolve=>{
-      const first=order[0],second=order[1],last=order[2];
-      const start=performance.now();
-      function frame(now){
-        const raw=Math.min((now-start)/STEP_TIME,1);
-        const t=easeInOut(raw);
-        /* last/right dot travels from above in a smooth arc to the front */
-        const theta=Math.PI*t;
-        setDot(last,GAP*Math.cos(theta),-RADIUS*Math.sin(theta));
-        /* first -> second; second -> third */
-        setDot(first,-GAP+GAP*t,0);
-        setDot(second,GAP*t,0);
-        if(raw<1)requestAnimationFrame(frame);
-        else{
-          order=[last,first,second];
-          setDot(order[0],-GAP,0);setDot(order[1],0,0);setDot(order[2],GAP,0);
-          resolve();
-        }
+  /* one continuous clock for all steps (no pause between them); the last dot follows a true half circle */
+  function startLoader(){
+    let start=null,done=0;
+    function settle(){order=[order[2],order[0],order[1]];done++}
+    function frame(now){
+      if(start===null)start=now;
+      const at=Math.min((now-start)/STEP_TIME,TOTAL_STEPS);
+      while(done<Math.floor(at))settle();
+      if(done<TOTAL_STEPS){
+        const t=easeInOut(at-done),theta=Math.PI*t;
+        setDot(order[2],GAP*Math.cos(theta),-GAP*Math.sin(theta));
+        setDot(order[0],-GAP+GAP*t,0);
+        setDot(order[1],GAP*t,0);
+        requestAnimationFrame(frame);
+      }else{
+        setDot(order[0],-GAP,0);setDot(order[1],0,0);setDot(order[2],GAP,0);
+        finish();
       }
-      requestAnimationFrame(frame);
-    });
-  }
-
-  async function startLoader(){
-    for(let i=0;i<TOTAL_STEPS;i++)await runStep();
-    setDot(maroon,-GAP,0);setDot(ivory,0,0);setDot(navy,GAP,0);
-    finish();
+    }
+    requestAnimationFrame(frame);
   }
   startLoader();
   setTimeout(finish,TOTAL_STEPS*STEP_TIME+4000); /* safety fallback */

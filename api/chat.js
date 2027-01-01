@@ -354,8 +354,13 @@ async function headlines(question) {
   const brand = (question.match(/canon|sony|nikon|fuji|panasonic|leica|hasselblad|ricoh|adobe|lightroom|photoshop/i) || [])[0];
   let pool = all.filter(a => !brand || a.title.toLowerCase().includes(brand.toLowerCase()));
   if (/camera|lens|release|firmware/i.test(question)) {
-    const gear = pool.filter(a => /announc|launch|releas|unveil|introduc|new .*(camera|lens)|firmware|\b\d+mm\b/i.test(a.title));
-    if (gear.length) pool = gear;
+    /* real bodies, lenses and firmware first; bags, cards and other accessories are left out */
+    const other = /\b(bag|strap|card reader|sd card|tripod|filter|case|deal|sale|discount)\b/i;
+    const launch = /announc|launch|releas|unveil|introduc|officially|firmware|review|hands.on/i;
+    const gear = /\b(camera|lens|mirrorless|\d+(-\d+)?mm|eos|alpha|a7|a6\d00|z\d|x-[a-z]\d|gfx|lumix)\b/i;
+    const news = pool.filter(a => !other.test(a.title) && gear.test(a.title));
+    news.sort((a, b) => launch.test(b.title) - launch.test(a.title) || b.date - a.date);
+    if (news.length) pool = news.slice(0, 6);
   }
   const picked = pool.sort((a, b) => b.date - a.date).slice(0, 6);
   if (!picked.length) return '';

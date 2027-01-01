@@ -75,7 +75,7 @@
   if(!l||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   new MutationObserver((m,ob)=>{
     if(!l.classList.contains('done'))return;ob.disconnect();
-    const f=document.createElement('div');f.className='reveal-frame';f.setAttribute('aria-hidden','true');f.innerHTML='<i></i><i></i><i></i><i></i>';document.body.appendChild(f);
+    const f=document.createElement('div');f.className='reveal-frame';f.setAttribute('aria-hidden','true');f.innerHTML='<i></i><i></i><i></i><i></i><b></b><b></b><b></b><b></b>';document.body.appendChild(f);
     requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.add('grow')));
     setTimeout(()=>f.remove(),2500);
   }).observe(l,{attributes:true,attributeFilter:['class']});

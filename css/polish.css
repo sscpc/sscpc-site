@@ -150,3 +150,19 @@ input,select,textarea{font-size:16px!important}
 
 /* the motto arrives while the home page is still opening */
 html:root{--intro-ui-delay:.9s}
+
+/* reveal, viewfinder style: four corner marks lock on, then open the picture */
+@media(prefers-reduced-motion:no-preference){
+  .reveal-frame i{transition:transform 1.7s cubic-bezier(.83,0,.17,1) .45s}
+  .reveal-frame b{position:absolute;width:16px;height:16px;border:2px solid #f4f1e4;animation:lock-on .45s var(--ease-out) backwards;transition:transform 1.7s cubic-bezier(.83,0,.17,1) .45s,opacity .5s 1.6s}
+  .reveal-frame b:nth-of-type(1){left:calc(50% - 56px);top:calc(50% - 22px);border-width:2px 0 0 2px}
+  .reveal-frame b:nth-of-type(2){right:calc(50% - 56px);top:calc(50% - 22px);border-width:2px 2px 0 0}
+  .reveal-frame b:nth-of-type(3){left:calc(50% - 56px);bottom:calc(50% - 22px);border-width:0 0 2px 2px}
+  .reveal-frame b:nth-of-type(4){right:calc(50% - 56px);bottom:calc(50% - 22px);border-width:0 2px 2px 0}
+  .reveal-frame.grow b{opacity:0}
+  .reveal-frame.grow b:nth-of-type(1){transform:translate(calc(72px - 50vw),calc(38px - 50vh))}
+  .reveal-frame.grow b:nth-of-type(2){transform:translate(calc(50vw - 72px),calc(38px - 50vh))}
+  .reveal-frame.grow b:nth-of-type(3){transform:translate(calc(72px - 50vw),calc(50vh - 38px))}
+  .reveal-frame.grow b:nth-of-type(4){transform:translate(calc(50vw - 72px),calc(50vh - 38px))}
+}
+@keyframes lock-on{from{opacity:0;scale:1.8}}
