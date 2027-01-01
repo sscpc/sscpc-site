@@ -354,13 +354,12 @@ async function headlines(question) {
   const brand = (question.match(/canon|sony|nikon|fuji|panasonic|leica|hasselblad|ricoh|adobe|lightroom|photoshop/i) || [])[0];
   let pool = all.filter(a => !brand || a.title.toLowerCase().includes(brand.toLowerCase()));
   if (/camera|lens|release|firmware/i.test(question)) {
-    /* real bodies, lenses and firmware first; bags, cards and other accessories are left out */
-    const other = /\b(bag|strap|card reader|sd card|tripod|filter|case|deal|sale|discount)\b/i;
-    const launch = /announc|launch|releas|unveil|introduc|officially|firmware|review|hands.on/i;
-    const gear = /\b(camera|lens|mirrorless|\d+(-\d+)?mm|eos|alpha|a7|a6\d00|z\d|x-[a-z]\d|gfx|lumix)\b/i;
-    const news = pool.filter(a => !other.test(a.title) && gear.test(a.title));
-    news.sort((a, b) => launch.test(b.title) - launch.test(a.title) || b.date - a.date);
-    if (news.length) pool = news.slice(0, 6);
+    /* only headlines that announce something; for a lens question, only lenses */
+    const launch = /\b(announces?|announced|launch(es|ed)?|releases?|released|unveils?|unveiled|introduces?|officially|firmware|debuts?|new [\w -]{0,25}(camera|lens))\b/i;
+    const wanted = /\blens(es)?\b/i.test(question) ? /\blens(es)?\b|\d+mm\b/i : /camera|lens|mirrorless|firmware|\d+mm\b|\beos\b|\balpha\b|\blumix\b|\b(a[67]\w*|z\d\w*|x-[a-z]\d\w*)\b/i;
+    const news = pool.filter(a => launch.test(a.title) && wanted.test(a.title));
+    if (!news.length) return all.length ? 'I found no new ' + (brand ? brand + ' ' : '') + (/\blens/i.test(question) ? 'lens' : 'camera') + ' release in the latest PetaPixel and DPReview headlines I could fetch. That doesn’t mean there are none, so please check the manufacturer’s website.' : '';
+    pool = news;
   }
   const picked = pool.sort((a, b) => b.date - a.date).slice(0, 6);
   if (!picked.length) return '';
