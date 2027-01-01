@@ -166,3 +166,6 @@ html:root{--intro-ui-delay:.9s}
   .reveal-frame.grow b:nth-of-type(4){transform:translate(calc(50vw - 72px),calc(50vh - 38px))}
 }
 @keyframes lock-on{from{opacity:0;scale:1.8}}
+
+/* wider circle for the loading dots (radius = the gap between dots) */
+html body #loader{--ld-gap:68px}

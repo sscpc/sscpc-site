@@ -20,3 +20,4 @@ textarea#sb-in{resize:none;font-family:inherit;line-height:1.4;max-height:96px;f
 .sb-log:has(.cp-welcome)~.sb-chips{display:none}
 .sb-log:has(.cp-welcome)>.sb-msg.bot{display:none}
 .cp-welcome{gap:6px}.cp-welcome button{padding:6px 10px;font-size:.74rem}
+.sb-title strong{font-size:.84rem;white-space:nowrap}.sb-tools{gap:0}.sb-tools .sb-ico{width:34px;min-width:34px;flex:none}.sb-tools .sb-ico svg{width:18px;height:18px}
