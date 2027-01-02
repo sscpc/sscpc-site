@@ -67,26 +67,22 @@ tick();setInterval(tick,1000);
 
   function easeInOut(t){return -(Math.cos(Math.PI*t)-1)/2}
 
-  /* one continuous clock for all steps (no pause between them); the last dot follows a true half circle */
+  /* all positions are worked out first, then the browser animates them off the main thread */
   function startLoader(){
-    let start=null,done=0;
-    function settle(){order=[order[2],order[0],order[1]];done++}
-    function frame(now){
-      if(start===null)start=now;
-      const at=Math.min((now-start)/STEP_TIME,TOTAL_STEPS);
-      while(done<Math.floor(at))settle();
-      if(done<TOTAL_STEPS){
-        const t=easeInOut(at-done),theta=Math.PI*t;
-        setDot(order[2],GAP*Math.cos(theta),-GAP*Math.sin(theta));
-        setDot(order[0],-GAP+GAP*t,0);
-        setDot(order[1],GAP*t,0);
-        requestAnimationFrame(frame);
-      }else{
-        setDot(order[0],-GAP,0);setDot(order[1],0,0);setDot(order[2],GAP,0);
-        finish();
+    const total=TOTAL_STEPS*STEP_TIME,dots=[maroon,ivory,navy],frames=new Map(dots.map(d=>[d,[]]));
+    let o=order.slice();
+    const at=(d,x,y)=>frames.get(d).push({transform:'translate3d('+x+'px,'+y+'px,0)'});
+    for(let step=0;step<TOTAL_STEPS;step++){
+      for(let k=0;k<30;k++){
+        const t=easeInOut(k/30),th=Math.PI*t;
+        at(o[2],GAP*Math.cos(th),-GAP*Math.sin(th));at(o[0],-GAP+GAP*t,0);at(o[1],GAP*t,0);
       }
+      o=[o[2],o[0],o[1]];
     }
-    requestAnimationFrame(frame);
+    at(o[0],-GAP,0);at(o[1],0,0);at(o[2],GAP,0);
+    if(!maroon.animate){finish();return}
+    dots.forEach(d=>d.animate(frames.get(d),{duration:total,fill:'forwards'}));
+    setTimeout(finish,total+60);
   }
   startLoader();
   setTimeout(finish,TOTAL_STEPS*STEP_TIME+4000); /* safety fallback */

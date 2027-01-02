@@ -69,7 +69,7 @@ function createHandler(deps) {
       // 3. Must hold the permission for this action.
       const needs = {
         insights: 'content:edit', 'articles.list': 'content:publish', 'articles.save': 'content:publish', 'articles.delete': 'content:publish', 'articles.upload': 'content:publish', 'members.hidden.get': 'content:edit', 'members.hidden.set': 'content:publish',
-        inbox: 'inbox:read', votes: 'votes:read', set: 'inbox:write',
+        'chats.list': 'inbox:read', 'chats.clear': 'inbox:write', inbox: 'inbox:read', votes: 'votes:read', set: 'inbox:write',
         'users.list': 'users:view', 'users.update': 'users:manage', 'users.delete': 'users:delete',
         'passkey.status': 'passkey:manage', 'passkey.change': 'passkey:manage'
       }[body.action];
@@ -77,6 +77,11 @@ function createHandler(deps) {
       if (!can(s.user.role, 'portal:access') || !can(s.user.role, needs)) return send(res, 403, { ok: false, error: 'forbidden', message: 'Your account does not have permission to do that.' });
 
       if (body.action === 'insights') return send(res, 200, { ok: true, report: await (deps.insights || require('./_lib/insights')).report(Number(body.days), now()) });
+      if (/^chats\./.test(body.action)) {
+        const Q = deps.questions || require('./_lib/questions');
+        if (body.action === 'chats.clear') { await Q.clear(); return send(res, 200, { ok: true }); }
+        return send(res, 200, { ok: true, questions: await Q.list() });
+      }
       if (/^articles\./.test(body.action)) {
         const A = require('./_lib/articles');
         if (body.action === 'articles.list') return send(res, 200, { ok: true, articles: await A.list(true) });

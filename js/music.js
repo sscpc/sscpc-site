@@ -2,8 +2,7 @@
    Bottom-right. Round button = music icon. Hover (or keyboard focus / a tap on touch screens) slides out
    three controls: Previous, Play/Pause, Next. No progress line.
    Previous: one click restarts the current song, a quick double click goes to the previous song.
-   Browsers block autoplay, so music starts on the visitor's first tap/click/key press, unless they
-   switched it off earlier (remembered on their device). */
+   Music is off until the visitor presses play, to save their mobile data. The choice is remembered on their device. */
 (function(){
   var TRACKS=[
     {src:'audio/apathy.mp3',title:'apathy',artist:'øneheart'},
@@ -12,10 +11,10 @@
     {src:'audio/weightless-drift.mp3',title:'Weightless Drift',artist:'BTVN Labs'}
   ];
   var KEY='sscpc-music', VOL=.5, FADE=800, DBL=450, TOUCH_OPEN_MS=5000;
-  var a=new Audio(), idx=0, wanted=true, resume=false, errs=0, fadeT=null, armed=false, lastPrev=0, closeT=null;
+  var a=new Audio(), idx=0, wanted=false, resume=false, errs=0, fadeT=null, armed=false, lastPrev=0, closeT=null;
   var touch=window.matchMedia&&matchMedia('(hover: none)').matches;
   a.preload='none'; a.volume=0;
-  try{ wanted=localStorage.getItem(KEY)!=='off'; }catch(e){}
+  try{ wanted=localStorage.getItem(KEY)==='on'; }catch(e){}
   function save(v){ try{ localStorage.setItem(KEY,v?'on':'off'); }catch(e){} }
 
   function ico(d){ return '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor">'+d+'</svg>'; }

@@ -24,3 +24,8 @@
   #app #main{margin-left:240px!important;padding-top:24px!important;width:auto}
   #dburger,#dscrim{display:none}
 }
+/* the sidebar still scrolls, without the white scroll bar */
+#app #side{scrollbar-width:none}
+#app #side::-webkit-scrollbar{display:none}
+#main .aiq>p,#main .aiq .chip{color:#e8eefc!important}
+#main .aiq .chip{margin-right:8px}

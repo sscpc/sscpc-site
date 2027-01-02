@@ -69,15 +69,31 @@
   new MutationObserver(later).observe(grid,{childList:true,subtree:true});
 })();
 
-/* Expanding reveal: after the loader, the home page opens from a small frame where the 3 dots were and grows to full screen. */
+/* Expanding reveal: circles open where the three loading dots were, merge, and uncover the home page. */
 (function(){
   const l=document.getElementById('loader');
   if(!l||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   new MutationObserver((m,ob)=>{
     if(!l.classList.contains('done'))return;ob.disconnect();
-    const f=document.createElement('div');f.className='reveal-frame';f.setAttribute('aria-hidden','true');f.innerHTML='<i></i><i></i><i></i><i></i><b></b><b></b><b></b><b></b>';document.body.appendChild(f);
-    requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.add('grow')));
-    setTimeout(()=>f.remove(),2500);
+    const c=document.createElement('canvas'),x=c.getContext('2d'),W=innerWidth,H=innerHeight;
+    if(!x)return;
+    c.className='reveal-canvas';c.setAttribute('aria-hidden','true');c.width=W;c.height=H;document.body.appendChild(c);
+    const gap=parseFloat(getComputedStyle(l).getPropertyValue('--ld-gap'))||50,max=Math.hypot(W,H)/2+40,DUR=1800;
+    const dots=[[-gap,'#8b0f14'],[0,'#f4f1e4'],[gap,'#1b2fb0']];
+    let start=null;
+    const draw=now=>{
+      if(start===null)start=now;
+      const t=Math.max(0,Math.min((now-start)/DUR,1)),pop=Math.min(t/.18,1),g=Math.max(0,(t-.18)/.82);
+      const grow=g<.5?4*g*g*g:1-Math.pow(-2*g+2,3)/2,r=14*(1-Math.pow(1-pop,3))+grow*max;
+      x.globalCompositeOperation='source-over';x.fillStyle='#02060d';x.fillRect(0,0,W,H);
+      x.globalCompositeOperation='destination-out';x.beginPath();
+      dots.forEach(d=>{x.moveTo(W/2+d[0]+r,H/2);x.arc(W/2+d[0],H/2,r,0,7)});x.fill();
+      x.globalCompositeOperation='source-over';x.lineWidth=2;x.globalAlpha=Math.max(0,1-g*3);
+      dots.forEach(d=>{x.strokeStyle=d[1];x.beginPath();x.arc(W/2+d[0],H/2,r,0,7);x.stroke()});x.globalAlpha=1;
+      if(t<1)requestAnimationFrame(draw);else c.remove();
+    };
+    draw(performance.now());
+    setTimeout(()=>c.remove(),DUR+800);
   }).observe(l,{attributes:true,attributeFilter:['class']});
 })();
 

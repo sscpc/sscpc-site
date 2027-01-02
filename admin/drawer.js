@@ -2,7 +2,7 @@
 (function(){
   const app=document.getElementById('app'),side=document.getElementById('side');
   if(!app||!side)return;
-  const GROUPS=[['Overview',['home','insights','inbox']],['Content',['albums','slides','articles','members']],['Spectrum',['selection','photos']],['Settings',['site','users','passkey']]];
+  const GROUPS=[['Overview',['home','insights','inbox','aichat']],['Content',['albums','slides','articles','members']],['Spectrum',['selection','photos']],['Settings',['site','users','passkey']]];
   const make=(tag,id,html)=>{const e=document.createElement(tag);e.id=id;e.innerHTML=html||'';app.appendChild(e);return e};
   const burger=make('button','dburger','☰'),scrim=make('div','dscrim');
   burger.type='button';burger.setAttribute('aria-label','Open sections');burger.setAttribute('aria-expanded','false');

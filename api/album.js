@@ -12,6 +12,7 @@ const { send, sameOrigin, isJson, readBody } = require('./_lib/http');
 const { getConfig, activeConfig } = require('./_lib/config');
 const { can } = require('./_lib/permissions');
 const S = require('./_lib/session');
+const { isPlainData } = require('./_lib/datacheck');
 
 const PATH_RE = /^images\/albums\/[a-z0-9][a-z0-9-]{0,80}(?:\/thumbs)?\/[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.jpg$/;
 const SHA_RE = /^[0-9a-f]{40}$/;
@@ -71,6 +72,7 @@ function createHandler(deps) {
     }
     const d = b.data;
     if (typeof d !== 'string' || d.length > MAX_DATA || d.indexOf('const ALBUMS') < 0 || d.indexOf('const EVENTS') < 0) return 'The site data looks wrong, so nothing was published.';
+    if (!isPlainData(d)) return 'The site data contains something that is not plain data, so nothing was published.';
     const m = clean(b.message).replace(/[\r\n]+/g, ' ').slice(0, 120);
     if (!m) return 'Missing commit message.';
     return '';

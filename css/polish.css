@@ -168,4 +168,4 @@ html:root{--intro-ui-delay:.9s}
 @keyframes lock-on{from{opacity:0;scale:1.8}}
 
 /* wider circle for the loading dots (radius = the gap between dots) */
-html body #loader{--ld-gap:68px}
+html body #loader{--ld-gap:50px}

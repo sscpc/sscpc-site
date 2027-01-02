@@ -31,6 +31,7 @@
    registration, Contact) -- those go straight to your Google Sheet and are never sent to any AI provider. */
 
 const vm = require('vm');
+const { isPlainData } = require('./_lib/datacheck');
 
 const SITE_URL = (process.env.SITE_URL || 'https://sscpc.vercel.app').replace(/\/+$/, '');
 
@@ -89,7 +90,8 @@ async function loadSiteData() {
     if (!r.ok) throw new Error('http ' + r.status);
     const code = await r.text();
     /* data.js is plain data (const ALBUMS = [...]); run it in an empty sandbox and read the lists back */
-    const data = vm.runInNewContext(code + '\n;({ALBUMS:typeof ALBUMS!=="undefined"?ALBUMS:[],EVENTS:typeof EVENTS!=="undefined"?EVENTS:[],MEMBERS:typeof MEMBERS!=="undefined"?MEMBERS:[],EVENT_DATE:typeof EVENT_DATE!=="undefined"?EVENT_DATE:""})', Object.create(null), { timeout: 500 });
+    if (!isPlainData(code)) throw new Error('data.js is not plain data');
+    const data = JSON.parse(vm.runInNewContext(code + '\n;JSON.stringify({ALBUMS:typeof ALBUMS!=="undefined"?ALBUMS:[],EVENTS:typeof EVENTS!=="undefined"?EVENTS:[],MEMBERS:typeof MEMBERS!=="undefined"?MEMBERS:[],EVENT_DATE:typeof EVENT_DATE!=="undefined"?EVENT_DATE:""})', Object.create(null), { timeout: 200, contextCodeGeneration: { strings: false, wasm: false } }));
     dataCache = { at: Date.now(), data };
     return data;
   } catch (_) {
@@ -294,7 +296,7 @@ async function* answer(system, msgs) {
 /* ------------------------------------------------------------------ request handling */
 const hits = new Map();
 function rateLimited(req) {
-  const ip = String((req.headers['x-forwarded-for'] || '').split(',')[0] || req.socket && req.socket.remoteAddress || 'x').trim();
+  const ip = String(req.headers['x-vercel-forwarded-for'] || (req.headers['x-forwarded-for'] || '').split(',')[0] || req.socket && req.socket.remoteAddress || 'x').trim();
   const now = Date.now(), w = (hits.get(ip) || []).filter(t => now - t < 600000);
   w.push(now); hits.set(ip, w);
   if (hits.size > 5000) hits.clear();
@@ -368,7 +370,7 @@ async function headlines(question) {
 }
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  if (req.method === 'GET' && /[?&]test\b/.test(req.url || '')) {          /* open /api/chat?test=1 to try each AI for real */
+  if (req.method === 'GET' && ENV.CHAT_TEST === '1' && /[?&]test\b/.test(req.url || '')) {          /* open /api/chat?test=1 to try each AI for real */
     if (rateLimited(req)) return sendJSON(res, 429, { error: 'slow down' });
     const q = [{ role: 'user', content: 'Reply with the word OK' }], out = {};
     await Promise.all(activeProviders().filter(p => !p.anonymous).map(async p => {
@@ -410,6 +412,7 @@ module.exports = async (req, res) => {
 
   const wantStream = !!body.stream;
   const last = msgs[msgs.length - 1].content;
+  await require('./_lib/questions').add(last).catch(e => console.error('[chat] question not saved:', e.code || e.message));
   const wantsNews = NEWSY.test(last) && !/sscpc|sscck|spectrum|sylvester|club/i.test(last);
   let note = '';
   if (wantsNews) {

@@ -362,7 +362,7 @@
   /* ---------- Logout ---------- */
   function logout() {
     return api('logout', {}, null, { 'X-CSRF-Token': S.csrf }).then(function (r) {
-      if (r.status === 200 || r.status === 401) { location.reload(); return; }
+      if (r.status === 200 || r.status === 401) { try { localStorage.removeItem('gh'); } catch (e) {} location.reload(); return; }
       window.alert((r.body && r.body.message) || 'Could not sign out. Please try again.');
     });
   }

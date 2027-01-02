@@ -299,7 +299,7 @@
     '<div class="sb-chips" id="sb-chips"></div>' +
     '<div class="sb-form"><textarea id="sb-in" rows="1" maxlength="1000" placeholder="Ask about SSCPC or photography…" autocomplete="off" aria-label="Your question"></textarea>' +
     '<button type="button" id="sb-send" aria-label="Send"><svg class="i-send" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-4 16-4-6-8-2Z"/></svg><svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg></button></div>' +
-    '<p class="sb-foot">Answers about the club come from this website. Check details with the committee.</p></section>';
+    '<p class="sb-foot">Questions are saved for 30 days for the club to review, so don’t type personal details. Club answers come from this website. Check details with the committee.</p></section>';
   document.body.appendChild(root);
 
   /* small "AI" badge, bottom-left, so visitors can see there is an AI assistant */

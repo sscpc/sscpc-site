@@ -34,39 +34,25 @@
      While fully covered the tab is swapped.  Pass 2: the curtain leaves, the new tab is revealed. */
   const ov=document.createElement('div');
   ov.id='tsweep';ov.setAttribute('aria-hidden','true');
-  ov.innerHTML='<div class="ts-panel"></div><div class="ts-glow"></div><div class="ts-line"></div><div class="ts-trail"></div>';
+  ov.innerHTML='<div class="ts-slide"></div>';
   document.body.appendChild(ov);
-  const layers=Array.from(ov.children);
-  const panel=layers[0],glow=layers[1],line=layers[2],trail=layers[3];
-  let S=0,L=0,MID=0,END=0;
-
-  function measure(){
-    const W=root.clientWidth,H=innerHeight;
-    S=Math.round(H*.45);                 /* how far the edge leans */
-    const E=Math.round(W*.5);            /* extra curtain width = how long the screen stays fully covered */
-    L=W+S+E;MID=W+S+E/2;END=W+L+S;
-  }
-  const poly=(l,r)=>'polygon('+l+'px 0,'+r+'px 0,'+(r-S)+'px 100%,'+(l-S)+'px 100%)';
-  function clip(el,v){el.style.clipPath=v;el.style.webkitClipPath=v}
-  function paint(a){
-    const b=a-L;
-    clip(panel,poly(b,a));clip(glow,poly(a-80,a-9));clip(line,poly(a-9,a));clip(trail,poly(b,b+3));
-  }
-  const eIn=t=>t*t*t,eOut=t=>1-Math.pow(1-t,3);
-  function run(a0,a1,ms,ease){
+  const panel=ov.firstChild,layers=[];
+  let MID=1,END=2;                       /* 0 = waiting on the right, 1 = covering, 2 = gone to the left */
+  function measure(){}
+  function clip(){}
+  const pos=v=>'translate3d('+[125,0,-125][v]+'%,0,0) skewX(-10deg)';
+  function paint(v){panel.style.transform=pos(v)}
+  const eIn='cubic-bezier(.55,0,.75,.4)',eOut='cubic-bezier(.22,.7,.25,1)';
+  function run(a,b,ms,ease){
     return new Promise(res=>{
-      let fin=false;
-      const end=()=>{if(fin)return;fin=true;paint(a1);res()};
-      const t0=performance.now();
-      (function f(){
-        const p=Math.min((performance.now()-t0)/ms,1);
-        paint(a0+(a1-a0)*ease(p));
-        if(p<1&&!fin)requestAnimationFrame(f);else end();
-      })();
-      setTimeout(end,ms+150);            /* safety net if the browser pauses animation frames */
+      let fin=false,an;
+      const end=()=>{if(fin)return;fin=true;paint(b);if(an)an.cancel();res()};
+      if(!panel.animate){end();return}
+      an=panel.animate([{transform:pos(a)},{transform:pos(b)}],{duration:ms,easing:ease,fill:'forwards'});
+      an.onfinish=end;setTimeout(end,ms+150);
     });
   }
-  const MS=850;            /* slower sweep so the change can be followed */
+  const MS=620;            /* each half of the slide */
 
   /* change the hash while the screen is covered and wait until the router has swapped the tab */
   function swapTo(id){

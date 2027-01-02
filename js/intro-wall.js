@@ -49,7 +49,9 @@
       const s = im.getAttribute('src');
       if (s && !seenAbout.has(s) && !seen.has(s)) { seenAbout.add(s); about.push({ src: s }); }
     });
-    return shuffle(album.concat(about));
+    const all = shuffle(album.concat(about)), net = navigator.connection || {};
+    const slow = net.saveData || /2g|3g/.test(net.effectiveType || '');
+    return all.slice(0, slow ? 8 : innerWidth < 800 ? 14 : 36);
   }
 
   /* one row's photo order: n photos from fresh shuffles, no photo next to itself, seam of the loop included */
